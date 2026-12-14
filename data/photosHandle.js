@@ -23,3 +23,15 @@ export const HOME_BACKGROUNDS = [
     { url: 'https://images.unsplash.com/photo-1554200854-3f805c6c4fbd?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=85&w=1800' },
     { url: 'https://images.unsplash.com/photo-1510552857913-0a27715a102f?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=85&w=1800' },
 ]
+
+// Card images for the trick library carousel, one per style (key = style slug)
+export const TRICK_STYLE_PHOTOS = {
+    all: '/images/hero/Hero-Image-8.jpg',
+    flatground: '/images/hero/Hero-Image-14.jpg',
+    ramp: '/images/hero/Hero-Image-12.jpg',
+    vert: '/images/hero/Hero-Image-10.jpg',
+    bank: '/images/hero/Hero-Image-2.jpg',
+    street: '/images/hero/Hero-Image-5.jpg',
+    ledges: '/images/hero/Hero-Image-11.jpg',
+    freestyle: '/images/hero/Hero-Image-9.jpg',
+}

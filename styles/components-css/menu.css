@@ -1,5 +1,5 @@
 .nav-top-actions {
-  position: fixed;
+  position: absolute;
   top: 48px;
   right: 64px;
   z-index: 200;

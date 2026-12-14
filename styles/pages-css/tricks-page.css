@@ -1,70 +1,449 @@
-.tricks-filters {
-  padding: 32px 6vw;
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px;
+/* ═══════════════════════════════════════════════
+   Tricks library: /tricks and /tricks/[category]
+   ═══════════════════════════════════════════════ */
+
+/* ── Style carousel (/tricks) ───────────────────── */
+
+.style-carousel {
+  padding: 40px 0 0;
 }
 
-.tricks-chips {
+.style-carousel-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 6vw 0;
+}
+
+.style-carousel-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.style-carousel-count {
+  margin: 0 12px 0 0;
+}
+
+.style-carousel-count span {
+  color: var(--foreground);
+}
+
+.style-carousel-button {
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--foreground);
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.style-carousel-button:hover,
+.style-carousel-button:focus-visible {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+/* The viewport starts at the page margin and bleeds off the right edge,
+   so the next card peeks in and invites a swipe */
+.style-carousel-viewport {
+  overflow: hidden;
+  padding-left: 6vw;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+}
+
+.style-carousel-viewport:active {
+  cursor: grabbing;
+}
+
+.style-carousel-track {
+  display: flex;
+  margin-left: -16px; /* cancels the first slide's gap */
+}
+
+.style-carousel-slide {
+  flex: 0 0 min(440px, 84vw);
+  min-width: 0;
+  padding-left: 16px; /* gap between cards */
+}
+
+.style-carousel-progress {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+}
+
+.style-carousel-progress span {
+  flex: 1;
+  max-width: 48px;
+  height: 3px;
+  background: var(--border);
+  transition: background 0.3s ease;
+}
+
+.style-carousel-progress span.is-active {
+  background: var(--foreground);
+}
+
+/* ── Style card ─────────────────────────────────── */
+
+.style-card {
+  position: relative;
+  display: block;
+  height: clamp(420px, 58vh, 600px);
+  overflow: hidden;
+  background: #111;
+  color: #fff;
+  text-decoration: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.style-card-image {
+  object-fit: cover;
+  transition: transform 0.6s ease, filter 0.4s ease;
+}
+
+/* Dark fade at the bottom so the white text always reads */
+.style-card-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0) 22%),
+    linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.35) 45%, rgba(0, 0, 0, 0) 70%);
+}
+
+.style-card-top {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  right: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.style-card-top .label {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.style-card-badge {
+  padding: 6px 10px;
+  background: #fff;
+  color: #000;
+  font-family: var(--font-condensed);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+}
+
+.style-card-bottom {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 24px;
+}
+
+.style-card-name {
+  font-family: var(--font-display);
+  font-size: clamp(48px, 6vw, 72px);
+  font-weight: 400;
+  line-height: 0.92;
+  text-transform: uppercase;
+  margin: 0 0 12px;
+}
+
+.style-card-description {
+  max-width: 32ch;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.style-card-arrow {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  font-family: var(--font-display);
+  font-size: 34px;
+  line-height: 1;
+  transition: transform 0.25s ease;
+}
+
+a.style-card:hover .style-card-image,
+a.style-card:focus-visible .style-card-image {
+  transform: scale(1.05);
+}
+
+a.style-card:hover .style-card-arrow,
+a.style-card:focus-visible .style-card-arrow {
+  transform: translateX(6px);
+}
+
+a.style-card:focus-visible {
+  outline: 3px solid var(--foreground);
+  outline-offset: 3px;
+}
+
+/* Coming soon: black-and-white photo, name as an outline */
+.style-card.is-empty .style-card-image {
+  filter: grayscale(1) brightness(0.55);
+}
+
+.style-card.is-empty .style-card-name {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.85);
+}
+
+.style-card.is-empty .style-card-description {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* Desktop shows the carousel, phones show the card stack (see the media query at the bottom) */
+.tricks-mobile-only {
+  display: none;
+}
+
+/* ── Style page (/tricks/[category]) ────────────── */
+
+.tricks-back {
+  padding: 24px 6vw 0;
+}
+
+.tricks-back a {
+  margin: 0;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.tricks-back a:hover {
+  color: var(--foreground);
+}
+
+.tricks-toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 6vw;
+  border-bottom: 1px solid var(--border);
+}
+
+.tricks-filter {
+  display: flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--foreground);
+}
+
+.tricks-filter-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border: 0;
+  border-right: 1px solid var(--foreground);
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-condensed);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.tricks-filter-button:last-child {
+  border-right: 0;
+}
+
+.tricks-filter-button:hover:not(:disabled):not([aria-pressed='true']) {
+  background: var(--muted);
+}
+
+.tricks-filter-button[aria-pressed='true'] {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.tricks-filter-button:disabled {
+  color: rgba(0, 0, 0, 0.3);
+  cursor: not-allowed;
+}
+
+.tricks-filter-count {
+  font-size: 11px;
+  opacity: 0.6;
 }
 
 .tricks-count {
-  width: 100%;
   margin: 0;
 }
 
+/* ── Trick cards ────────────────────────────────── */
+
 .tricks-grid {
-  padding: 40px 6vw;
+  margin: 40px 6vw 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  gap: 2px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
 }
 
 .tricks-card {
-  background: var(--muted);
-  border-top: 3px solid #bbb;
-  padding: 28px;
-  min-height: 230px;
   display: flex;
   flex-direction: column;
+  min-height: 260px;
+  padding: 24px;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--background);
 }
 
-/* Top border colour shows the trick's level. */
-.tricks-level-intermediate {
-  border-top-color: var(--accent);
-}
-
-.tricks-level-advanced {
-  border-top-color: #777;
-}
-
-.tricks-card-top {
+.tricks-card-top,
+.tricks-card-foot {
   display: flex;
+  align-items: center;
   justify-content: space-between;
+  gap: 12px;
 }
 
-.tricks-style {
-  color: var(--accent);
-}
-
-.tricks-name {
-  font-family: var(--font-display);
-  font-size: 36px;
-  font-weight: 400;
-  margin: 18px 0 8px;
-}
-
-.tricks-note {
-  color: rgba(0, 0, 0, 0.62);
-  line-height: 1.5;
+.tricks-card-top .label,
+.tricks-card-foot .label {
   margin: 0;
 }
 
-.tricks-time {
-  margin: auto 0 0;
-  padding-top: 24px;
+.tricks-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Three little bars: 1 filled = beginner, 3 = advanced */
+.tricks-level-pips {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.tricks-level-pips span {
+  width: 4px;
+  background: var(--border);
+}
+
+.tricks-level-pips span:nth-child(1) { height: 6px; }
+.tricks-level-pips span:nth-child(2) { height: 10px; }
+.tricks-level-pips span:nth-child(3) { height: 14px; }
+
+.tricks-level-pips span.is-on {
+  background: var(--foreground);
+}
+
+.tricks-card-name {
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+  margin: auto 0 10px;
+  padding-top: 32px;
+}
+
+.tricks-card-note {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.45;
+  color: rgba(0, 0, 0, 0.62);
+}
+
+.tricks-card-foot {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.tricks-empty {
+  margin: 40px 6vw 0;
+  padding: 48px 24px;
+  border: 1px dashed rgba(0, 0, 0, 0.25);
+  text-align: center;
+  font-size: 17px;
+  color: rgba(0, 0, 0, 0.55);
+}
+
+/* ── Phones ─────────────────────────────────────── */
+
+@media (max-width: 600px) {
+  /* ── Phones: swap the carousel for the card stack ── */
+
+  .tricks-desktop-only {
+    display: none;
+  }
+
+  .tricks-mobile-only {
+    display: block;
+  }
+
+  .style-stack {
+    padding: 36px 0 0;
+    overflow: hidden; /* keeps the flung card from widening the page */
+  }
+
+  /* Narrower than the screen so the fanned cards behind show at the edges */
+  .style-stack-deck {
+    width: min(78vw, 340px);
+    margin: 0 auto;
+    overflow: visible;
+  }
+
+  .style-stack-slide .style-card {
+    height: min(64vh, 500px);
+    border-radius: 18px;
+  }
+
+  .style-stack-count {
+    margin: 28px 0 0;
+    text-align: center;
+  }
+
+  .style-stack-count span {
+    color: var(--foreground);
+  }
+
+  /* ── Phones: style pages ── */
+  .tricks-grid {
+    margin-left: 0;
+    margin-right: 0;
+    border-left: 0;
+  }
+
+  .tricks-card {
+    min-height: 0;
+    border-right: 0;
+  }
+
+  .tricks-card-name {
+    padding-top: 20px;
+  }
+
+  .tricks-filter {
+    width: 100%;
+  }
+
+  .tricks-filter-button {
+    flex: 1;
+    justify-content: center;
+    padding: 10px 8px;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+  }
 }

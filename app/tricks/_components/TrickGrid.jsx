@@ -1,54 +1,67 @@
 'use client'
 
 import { useState } from 'react'
-import { STYLES, LEVELS } from '@/data/trickSort'
+import { LEVELS, STYLES } from '@/data/trickSort'
 
-const LEVEL_OPTIONS = ['All', ...LEVELS]
-
-// Category name for a trick, shown on the card on the "all tricks" page
-const categoryName = (slug) => Styles.find((category) => category.slug === slug)?.name ?? slug
+// Style name for a trick, shown on the cards on the "all tricks" page
+const styleName = (slug) => STYLES.find((style) => style.slug === slug)?.name ?? slug
 
 export default function TrickGrid({ tricks, showCategory = false }) {
     const [level, setLevel] = useState('All')
     const visible = tricks.filter((trick) => level === 'All' || trick.level === level)
 
+    const options = [
+        { value: 'All', count: tricks.length },
+        ...LEVELS.map((value) => ({ value, count: tricks.filter((trick) => trick.level === value).length })),
+    ]
+
     return (
         <>
-            <div className='tricks-filters'>
-                <div role='group' aria-label='Level'>
-                    <p className='label'>LEVEL</p>
-                    <div className='tricks-chips'>
-                        {LEVEL_OPTIONS.map((option) => (
-                            <button key={option} type='button' className='chip' aria-pressed={level === option} onClick={() => setLevel(option)}>
-                                {option}
-                            </button>
-                        ))}
-                    </div>
+            <div className='tricks-toolbar'>
+                <div className='tricks-filter' role='group' aria-label='Filter by level'>
+                    {options.map(({ value, count }) => (
+                        <button
+                            key={value}
+                            type='button'
+                            className='tricks-filter-button'
+                            aria-pressed={level === value}
+                            disabled={count === 0}
+                            onClick={() => setLevel(value)}
+                        >
+                            {value}
+                            <span className='tricks-filter-count'>{count}</span>
+                        </button>
+                    ))}
                 </div>
                 <p aria-live='polite' className='label tricks-count'>
-                    {visible.length} {visible.length === 1 ? 'TRICK' : 'TRICKS'} SHOWN
+                    {visible.length} {visible.length === 1 ? 'TRICK' : 'TRICKS'}
                 </p>
             </div>
 
-            {visible.length === 0 ? (
-                <p className='tricks-empty'>No tricks at this level yet.</p>
-            ) : (
-                <div className='tricks-grid'>
-                    {visible.map((trick, index) => (
-                        <article key={`${trick.category ?? ''}-${trick.name}`} className={`tricks-card tricks-level-${trick.level.toLowerCase()}`}>
+            <div className='tricks-grid'>
+                {visible.map((trick, index) => {
+                    const levelNumber = LEVELS.indexOf(trick.level) + 1
+                    return (
+                        <article key={`${trick.category ?? ''}-${trick.name}`} className='tricks-card'>
                             <div className='tricks-card-top'>
-                                <span className='label'>
-                                    {String(index + 1).padStart(2, '0')} / {trick.level.toUpperCase()}
+                                <span className='label'>{String(index + 1).padStart(2, '0')}</span>
+                                <span className='tricks-level' title={trick.level}>
+                                    <span className='tricks-level-pips' aria-hidden='true'>
+                                        {LEVELS.map((_, i) => <span key={i} className={i < levelNumber ? 'is-on' : ''} />)}
+                                    </span>
+                                    <span className='label'>{trick.level.toUpperCase()}</span>
                                 </span>
-                                {showCategory && <span className='label tricks-style'>{categoryName(trick.category).toUpperCase()}</span>}
                             </div>
-                            <h2 className='tricks-name'>{trick.name}</h2>
-                            <p className='tricks-note'>{trick.note}</p>
-                            <p className='label tricks-time'>{trick.time}</p>
+                            <h2 className='tricks-card-name'>{trick.name}</h2>
+                            <p className='tricks-card-note'>{trick.note}</p>
+                            <div className='tricks-card-foot'>
+                                <span className='label'>⏱ {trick.time}</span>
+                                {showCategory && <span className='label'>{styleName(trick.category).toUpperCase()}</span>}
+                            </div>
                         </article>
-                    ))}
-                </div>
-            )}
+                    )
+                })}
+            </div>
         </>
     )
 }

@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ALL_SLUG, STYLES, getCategory } from '@/data/trickSort'
@@ -6,14 +7,14 @@ import PageHeader from '@/components/PageHeader'
 import TrickGrid from '../_components/TrickGrid'
 import '@/styles/pages-css/tricks-page.css'
 
-const ALL_PAGE = { name: 'All Tricks', description: 'Every trick in the library, across all Styles.', tricks: allTricks }
+const ALL_PAGE = { name: 'All Tricks', description: 'Every trick in the library, across every style.', tricks: allTricks }
 
-// Build every category page (and the "all" page) ahead of time
+// Build every style page (and the "all" page) ahead of time
 export function generateStaticParams() {
-    return [...STYLES.map((category) => ({ category: category.slug })), { category: ALL_SLUG }]
+    return [...STYLES.map((style) => ({ category: style.slug })), { category: ALL_SLUG }]
 }
 
-// The category for this URL, the "all" page, or nothing if the URL isn't a real category
+// The style for this URL, the "all" page, or nothing if the URL isn't a real style
 function findPage(slug) {
     return slug === ALL_SLUG ? ALL_PAGE : getCategory(slug)
 }
@@ -24,25 +25,42 @@ export async function generateMetadata({ params }) {
     return { title: page ? `${page.name} | SLAM.COM` : 'Trick Library | SLAM.COM' }
 }
 
-export default async function TrickCategoryPage({ params }) {
+// The page itself doesn't read the URL, so Next.js can reuse it for every style link.
+// Only the part inside <Suspense> depends on which style was opened.
+export default function TrickCategoryPage({ params }) {
+    return (
+        <div className='page-shell'>
+            <Suspense fallback={<CategoryLoading />}>
+                <CategoryContent params={params} />
+            </Suspense>
+        </div>
+    )
+}
+
+async function CategoryContent({ params }) {
     const { category } = await params
     const page = findPage(category)
 
     if (!page) notFound()
 
     return (
-        <div className='page-shell'>
+        <>
             <PageHeader number='004' title={page.name} description={page.description} />
 
-            <nav className='tricks-back' aria-label='Trick library'>
-                <Link href='/tricks' className='label'>← ALL Styles</Link>
+            <nav className='tricks-back' aria-label='Breadcrumb'>
+                <Link href='/tricks' prefetch={true} className='label'>← ALL STYLES</Link>
             </nav>
 
             {page.tricks.length === 0 ? (
-                <p className='tricks-empty'>No tricks in this category yet.</p>
+                <p className='tricks-empty'>No tricks in this style yet. Check back soon.</p>
             ) : (
                 <TrickGrid tricks={page.tricks} showCategory={category === ALL_SLUG} />
             )}
-        </div>
+        </>
     )
+}
+
+// Shown only if the page hasn't been prefetched yet (rare)
+function CategoryLoading() {
+    return <PageHeader number='004' title='Tricks' description='Loading…' />
 }

@@ -1,8 +1,8 @@
 import { STYLES } from '../trickSort'
 
-// Every trick from every category file, tagged with the category it came from
+// Every trick from every style file, tagged with the style it came from
 const allTricks = STYLES.flatMap((style) =>
-  style.tricks.map((trick) => ({ ...trick, style: style.slug }))
+  style.tricks.map((trick) => ({ ...trick, category: style.slug }))
 )
 
 export default allTricks
