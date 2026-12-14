@@ -1,61 +1,50 @@
-'use client'
-
-import { useId, useState } from 'react'
-import { DIFFICULTY, STYLES, TRICKS } from '@/data/trickLibrary'
+import Link from 'next/link'
+import { ALL_SLUG, STYLES } from '@/data/trickSort'
+import allTricks from '@/data/tricksLibrary/allTricks'
 import PageHeader from '@/components/PageHeader'
 import '@/styles/pages-css/tricks-page.css'
 
-function FilterGroup({ name, options, active, onChange }) {
-    const labelId = useId()
-
-    return (
-        <div role='group' aria-label={name}>
-            <p id={labelId} className="label">{name}</p>
-            <div className='tricks-chips'>
-                {options.map((option) => (
-                    <button key={option} type="button" className='chip' aria-pressed={active === option} onClick={() => onChange(option)}>
-                        {option}
-                    </button>
-                ))}
-            </div>
-        </div>
-    )
+export const metadata = {
+    title: 'Trick Library | SLAM.COM',
 }
 
 export default function TricksPage() {
-    const [difficulty, setDifficulty] = useState('All')
-    const [style, setStyle] = useState('All')
-    const visible = TRICKS.filter((trick) => (difficulty === 'All' || trick.difficulty === difficulty) && (style === 'All' || trick.style === style))
-
     return (
         <div className='page-shell'>
-            <PageHeader number="004" title="Tricks Library" description="Library of Tricks"/>
-            <div className='tricks-filters'>
-                <FilterGroup name="Level" options={DIFFICULTY} active={difficulty} onChange={setDifficulty}/>
-                <FilterGroup name="Style" options={STYLES} active={style} onChange={setStyle}/>
-                <p aria-live="polite" className="label tricks-count">
-                    {visible.length} {visible.length === 1 ? 'trick': 'tricks'} TRICKS SHOWN
-                </p>
-            </div>
+            <PageHeader number='004' title='Tricks Library' description='Pick a Styles to see its tricks, from your first ollie upwards.' />
 
-            {visible.length === 0 ? (
-                <p className="tricks-empty">No tricks match these filters yet.</p>
-            ): (
-            <div className="tricks-grid">
-                {visible.map((trick) => (
-                    <article key={trick.name} className={`tricks-card tricks-difficulty-${trick.level.toLowerCase()}`}>
-                        <div className="tricks-card-top">
-                            <span className="label">
-                                {String(TRICKS.indexOf(trick) + 1).padStart(2, '0')} / {trick.level}
-                            </span>
-                            <span className="label tricks-styles">{trick.style}</span>
-                        </div>
-                        <h2 className="tricks-name">{trick.name}</h2>
-                        <p className="tricks-note">{trick.note}</p>
-                    </article>
-                ))}
+            <div className='tricks-categories'>
+                {STYLES.map((Styles, index) => {
+                    const count = Styles.tricks.length
+                    const number = String(index + 1).padStart(2, '0')
+
+                    // Categories with no tricks yet are shown but not linked
+                    if (count === 0) {
+                        return (
+                            <div key={Styles.slug} className='tricks-Styles tricks-Styles-empty' aria-disabled='true'>
+                                <span className='label'>{number} / COMING SOON</span>
+                                <h2 className='tricks-name'>{Styles.name}</h2>
+                                <p className='tricks-note'>{Styles.description}</p>
+                            </div>
+                        )
+                    }
+
+                    return (
+                        <Link key={Styles.slug} href={`/tricks/${Styles.slug}`} className='tricks-Styles'>
+                            <span className='label'>{number} / {count} {count === 1 ? 'TRICK' : 'TRICKS'}</span>
+                            <h2 className='tricks-name'>{Styles.name}</h2>
+                            <p className='tricks-note'>{Styles.description}</p>
+                        </Link>
+                    )
+                })}
+
+                {/* "All tricks" sits in the grid as the last card */}
+                <Link href={`/tricks/${ALL_SLUG}`} className='tricks-Styles tricks-Styles-all'>
+                    <span className='label'>ALL / {allTricks.length} TRICKS</span>
+                    <h2 className='tricks-name'>All Tricks</h2>
+                    <p className='tricks-note'>Every trick in the library, across all categories.</p>
+                </Link>
             </div>
-            )}
         </div>
     )
 }
