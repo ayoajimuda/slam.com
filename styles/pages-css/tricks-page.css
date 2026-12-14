@@ -125,8 +125,7 @@
   left: 24px;
   right: 24px;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  justify-content: flex-end;
 }
 
 .style-card-top .label {
@@ -155,9 +154,9 @@
   font-family: var(--font-display);
   font-size: clamp(48px, 6vw, 72px);
   font-weight: 400;
-  line-height: 0.92;
+  line-height: 1.02;
   text-transform: uppercase;
-  margin: 0 0 12px;
+  margin: 0 0 16px;
 }
 
 .style-card-description {
@@ -168,24 +167,27 @@
   color: rgba(255, 255, 255, 0.78);
 }
 
-.style-card-arrow {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  font-family: var(--font-display);
-  font-size: 34px;
-  line-height: 1;
-  transition: transform 0.25s ease;
+.style-card-name span {
+  padding: 0 6px;
+  margin-left: -6px;
+  background-image: linear-gradient(#fff, #fff);
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 0.35s ease, color 0.35s ease;
+}
+
+a.style-card:hover .style-card-name span,
+a.style-card:focus-visible .style-card-name span,
+a.style-card:active .style-card-name span {
+  background-size: 100% 100%;
+  color: #000;
 }
 
 a.style-card:hover .style-card-image,
 a.style-card:focus-visible .style-card-image {
   transform: scale(1.05);
-}
-
-a.style-card:hover .style-card-arrow,
-a.style-card:focus-visible .style-card-arrow {
-  transform: translateX(6px);
 }
 
 a.style-card:focus-visible {
@@ -408,15 +410,6 @@ a.style-card:focus-visible {
   .style-stack-slide .style-card {
     height: min(64vh, 500px);
     border-radius: 18px;
-  }
-
-  .style-stack-count {
-    margin: 28px 0 0;
-    text-align: center;
-  }
-
-  .style-stack-count span {
-    color: var(--foreground);
   }
 
   /* ── Phones: style pages ── */

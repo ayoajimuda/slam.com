@@ -18,16 +18,16 @@ export default function StyleCard({ card, priority }) {
             )}
             <div className='style-card-shade' />
 
-            <div className='style-card-top'>
-                <span className='label'>{card.label}</span>
-                {card.comingSoon && <span className='style-card-badge'>COMING SOON</span>}
-                {card.slug === 'all' && <span className='style-card-badge'>START HERE</span>}
-            </div>
+            {(card.comingSoon || card.slug === 'all') && (
+                <div className='style-card-top'>
+                    <span className='style-card-badge'>{card.comingSoon ? 'COMING SOON' : 'START HERE'}</span>
+                </div>
+            )}
 
             <div className='style-card-bottom'>
-                <h2 className='style-card-name'>{card.name}</h2>
+                {/* The inner span is what gets highlighted when the card is hovered */}
+                <h2 className='style-card-name'><span>{card.name}</span></h2>
                 <p className='style-card-description'>{card.description}</p>
-                {!card.comingSoon && <span className='style-card-arrow' aria-hidden='true'>→</span>}
             </div>
         </>
     )

@@ -13,15 +13,13 @@ export const metadata = {
 const cards = [
     {
         slug: ALL_SLUG,
-        label: 'ALL',
         name: 'All Tricks',
         description: 'Every trick in the library, across every style.',
         image: TRICK_STYLE_PHOTOS[ALL_SLUG],
         comingSoon: false,
     },
-    ...STYLES.map((style, index) => ({
+    ...STYLES.map((style) => ({
         slug: style.slug,
-        label: String(index + 1).padStart(2, '0'),
         name: style.name,
         description: style.description,
         image: TRICK_STYLE_PHOTOS[style.slug],

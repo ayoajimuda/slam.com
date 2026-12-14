@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useState, useSyncExternalStore } from 'react'
+import { useCallback, useSyncExternalStore } from 'react'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import { A11y, EffectCards, Keyboard } from 'swiper/modules'
 import StyleCard from './StyleCard'
@@ -10,13 +10,9 @@ import 'swiper/css/effect-cards'
 // Phones: a deck of cards stacked on top of each other.
 // Swiping the top card sends it to the back; after the last card it loops to the first.
 export default function StyleStack({ cards }) {
-    const [selected, setSelected] = useState(0)
     // Only run Swiper while the screen is phone-sized. It starts fresh each time the
     // window crosses that width, so it always measures the cards at their real size.
     const isPhone = useMediaQuery('(max-width: 600px)')
-
-    const total = String(cards.length).padStart(2, '0')
-    const current = String(selected + 1).padStart(2, '0')
 
     return (
         <section className='style-stack' aria-label='Trick styles'>
@@ -35,8 +31,6 @@ export default function StyleStack({ cards }) {
                 loop={true}
                 keyboard={{ enabled: true }}
                 cardsEffect={{ perSlideOffset: 9, perSlideRotate: 3, rotate: true, slideShadows: false }}
-                onSwiper={(swiper) => setSelected(swiper.realIndex)}
-                onSlideChange={(swiper) => setSelected(swiper.realIndex)}
                 a11y={{ prevSlideMessage: 'Previous style', nextSlideMessage: 'Next style' }}
                 className='style-stack-deck'
             >
@@ -47,10 +41,6 @@ export default function StyleStack({ cards }) {
                 ))}
             </Swiper>
             )}
-
-            <p className='label style-stack-count' aria-live='polite'>
-                <span>{current}</span> / {total} · SWIPE FOR NEXT
-            </p>
         </section>
     )
 }
