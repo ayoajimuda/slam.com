@@ -3,7 +3,7 @@ import { Bronson } from "./fonts";
 import "./globals.css";
 import ThemeScript from "@/components/ThemeScript";
 import { cn } from "@/lib/utils";
-import Menu from "@/components/Menu.jsx"
+import Menu from "@/components/Menu"
 
 const anton = Anton({ 
   weight: '400', 
