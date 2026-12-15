@@ -1,0 +1,118 @@
+/* ═══════════════════════════════════════════════
+   StyleCard
+   One photo card for a trick style, used by StyleCarousel.
+   Also has the white badge (.style-card-badge) that StyleWheel uses for "COMING SOON".
+   ═══════════════════════════════════════════════ */
+
+.style-card {
+  position: relative;
+  display: block;
+  height: clamp(420px, 58vh, 600px);
+  overflow: hidden;
+  background: #111;
+  color: #fff;
+  text-decoration: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.style-card-image {
+  object-fit: cover;
+  transition: transform 0.6s ease, filter 0.4s ease;
+}
+
+/* Dark fade at the bottom so the white text always reads */
+.style-card-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0) 22%),
+    linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.35) 45%, rgba(0, 0, 0, 0) 70%);
+}
+
+.style-card-top {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  right: 24px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.style-card-badge {
+  padding: 6px 10px;
+  background: #fff;
+  color: #000;
+  font-family: var(--font-condensed);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+}
+
+.style-card-bottom {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 24px;
+}
+
+.style-card-name {
+  font-family: var(--font-display);
+  font-size: clamp(48px, 6vw, 72px);
+  font-weight: 400;
+  line-height: 1.02;
+  text-transform: uppercase;
+  margin: 0 0 16px;
+}
+
+/* Highlight: a white block that wipes in behind the name on hover, turning the text black.
+   box-decoration-break makes it hug each line when a long name wraps onto two. */
+.style-card-name span {
+  padding: 0 6px;
+  margin-left: -6px;
+  background-image: linear-gradient(#fff, #fff);
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 0.35s ease, color 0.35s ease;
+}
+
+a.style-card:hover .style-card-name span,
+a.style-card:focus-visible .style-card-name span,
+a.style-card:active .style-card-name span {
+  background-size: 100% 100%;
+  color: #000;
+}
+
+.style-card-description {
+  max-width: 32ch;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+a.style-card:hover .style-card-image,
+a.style-card:focus-visible .style-card-image {
+  transform: scale(1.05);
+}
+
+a.style-card:focus-visible {
+  outline: 3px solid var(--foreground);
+  outline-offset: 3px;
+}
+
+/* Coming soon: black-and-white photo, name as an outline */
+.style-card.is-empty .style-card-image {
+  filter: grayscale(1) brightness(0.55);
+}
+
+.style-card.is-empty .style-card-name {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.85);
+}
+
+.style-card.is-empty .style-card-description {
+  color: rgba(255, 255, 255, 0.6);
+}

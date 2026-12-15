@@ -1,8 +1,8 @@
 /* ═══════════════════════════════════════════════
    Tricks pages: /tricks and /tricks/[category]
-   Page layout only. The styles for the carousel, wheel,
-   style cards, toolbar and trick cards are in
-   styles/components-css/tricks-components.css
+   Page layout only. Each component has its own stylesheet in
+   styles/components-css/: StyleCarousel.css, StyleCard.css,
+   StyleWheel.css and TrickGrid.css
    ═══════════════════════════════════════════════ */
 
 /* Desktop shows the carousel, phones show the style wheel (see the media query at the bottom) */

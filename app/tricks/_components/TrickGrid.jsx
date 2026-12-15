@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { LEVELS, STANCES, STYLES } from '@/data/trickSort'
-import '@/styles/components-css/tricks-component.css'
+import '@/styles/components-css/TrickGrid.css'
 
 // Style name for a trick, shown on the cards on the "all tricks" page
 const styleName = (slug) => STYLES.find((style) => style.slug === slug)?.name ?? slug ?? ''

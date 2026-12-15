@@ -1,0 +1,91 @@
+/* ═══════════════════════════════════════════════
+   StyleCarousel
+   Desktop: the row of style cards you drag sideways (/tricks).
+   ═══════════════════════════════════════════════ */
+
+.style-carousel {
+  padding: 40px 0 0;
+}
+
+.style-carousel-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 6vw 0;
+}
+
+.style-carousel-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.style-carousel-count {
+  margin: 0 12px 0 0;
+}
+
+.style-carousel-count span {
+  color: var(--foreground);
+}
+
+.style-carousel-button {
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--foreground);
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.style-carousel-button:hover,
+.style-carousel-button:focus-visible {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+/* The viewport starts at the page margin and bleeds off the right edge,
+   so the next card peeks in and invites a swipe */
+.style-carousel-viewport {
+  overflow: hidden;
+  padding-left: 6vw;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+}
+
+.style-carousel-viewport:active {
+  cursor: grabbing;
+}
+
+.style-carousel-track {
+  display: flex;
+  margin-left: -16px; /* cancels the first slide's gap */
+}
+
+.style-carousel-slide {
+  flex: 0 0 min(440px, 84vw);
+  min-width: 0;
+  padding-left: 16px; /* gap between cards */
+}
+
+.style-carousel-progress {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+}
+
+.style-carousel-progress span {
+  flex: 1;
+  max-width: 48px;
+  height: 3px;
+  background: var(--border);
+  transition: background 0.3s ease;
+}
+
+.style-carousel-progress span.is-active {
+  background: var(--foreground);
+}
