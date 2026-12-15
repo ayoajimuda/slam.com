@@ -1,9 +1,9 @@
 import { Geist, Geist_Mono, JetBrains_Mono, Urbanist, Oswald, Barlow_Condensed, Anton } from "next/font/google";
 import { Bronson } from "./fonts";
 import "./globals.css";
-import { themeScript } from "@/lib/themeScript";
+import ThemeScript from "@/components/ThemeScript";
 import { cn } from "@/lib/utils";
-import Menu from "@/components/menu"
+import Menu from "@/components/Menu.jsx"
 
 const anton = Anton({ 
   weight: '400', 
@@ -72,8 +72,8 @@ export default function RootLayout({ children }) {
       className={cn("h-full", "antialiased", geistSans.variable, geistMono.variable, "font-mono", jetbrainsMono.variable, urbanist.variable, Bronson.variable, oswald.variable, anton.variable, barlow.variable)}
     >
       <head>
-        {/* Sets light or dark mode before the page appears (see lib/themeScript.js) */}
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* Sets light or dark mode before the page appears (see components/ThemeScript.jsx) */}
+        <ThemeScript />
       </head>
       <body className="min-h-full flex flex-col">
         <Menu></Menu>
