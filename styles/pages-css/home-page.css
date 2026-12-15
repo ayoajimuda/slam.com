@@ -18,11 +18,11 @@
   animation: home-fade-in 0.6s ease both;
 }
 
-/* White fade so the title stays readable over the photo. */
+/* Fade so the title stays readable over the photo (white in light mode, near-black in dark). */
 .home-fade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.66) 52%, rgba(255, 255, 255, 0.34) 100%);
+  background: linear-gradient(90deg, var(--photo-fade)); /* white fade in light mode, dark fade in dark mode */
 }
 
 /* Film-grain texture over everything. */
@@ -84,7 +84,7 @@
   font-family: var(--font-condensed);
   font-size: clamp(13px, 1.7vw, 20px);
   letter-spacing: 0.3em;
-  color: rgba(0, 0, 0, 0.6);
+  color: var(--text-muted);
   margin-top: 28px;
   animation: home-fade-up 0.9s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -96,7 +96,7 @@
   font-family: var(--font-condensed);
   font-size: 15px;
   letter-spacing: 0.2em;
-  color: rgba(0, 0, 0, 0.35);
+  color: var(--text-faint);
   writing-mode: vertical-rl;
 }
 

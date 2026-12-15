@@ -6,6 +6,9 @@
   display: flex;
   align-items: center;
   gap: 20px;
+  /* Shows white text inverted against whatever is behind it:
+     black on light backgrounds, white on dark ones */
+  mix-blend-mode: difference;
 }
 
 .nav-menu-toggle {
@@ -16,14 +19,13 @@
   font-weight: 700;
   font-size: 20px;
   letter-spacing: 0.25em;
-  color: var(--foreground);
+  color: #fff;
   transition: color 0.2s;
   padding: 0 4px;
 }
 
-.nav-menu-toggle[aria-expanded='true'] {
-  color: transparent;
-}
+/* Light/dark switch (components/ThemeToggle.jsx). White like MENU, so the same
+   colour-flip effect keeps it visible on any background. */
 .theme-toggle {
   display: grid;
   place-items: center;
@@ -35,6 +37,14 @@
   color: #fff;
   cursor: pointer;
   transition: transform 0.3s ease;
+}
+
+.theme-toggle:hover {
+  transform: rotate(20deg);
+}
+
+.nav-menu-toggle[aria-expanded='true'] {
+  color: transparent;
 }
 
 .nav-overlay {
@@ -115,11 +125,7 @@
   font-family: var(--font-condensed);
   font-size: 20px;
   letter-spacing: 0.3em;
-  color: rgba(0, 0, 0, 0.35);
-}
-
-.theme-toggle:hover {
-  transform: rotate(20deg);
+  color: var(--text-faint);
 }
 
 @keyframes nav-overlay-in {

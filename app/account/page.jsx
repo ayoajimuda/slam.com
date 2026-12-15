@@ -50,6 +50,8 @@ const pickPhoto = () => {
 };
 
 export default function AccountPage() {
+    // Mantine follows the site's light/dark theme. The solid buttons (Create Account, Apple)
+    // and the checkbox are black on white in light mode and near-white on black in dark mode.
     const isDark = useIsDark();
     const solid = isDark ? 'gray.0' : 'black';
     const onSolid = isDark ? 'black' : 'white';
@@ -113,7 +115,7 @@ export default function AccountPage() {
       };
 
     return (
-      <MantineProvider forceColorScheme="light">
+      <MantineProvider forceColorScheme={isDark ? 'dark' : 'light'}>
         <main className="account">
           <aside className="account-image-panel">
             {photo && <Image src={photo} alt="" className="account-photo" fill priority sizes="(max-width: 900px) 0px, 47vw" />}
@@ -159,10 +161,10 @@ export default function AccountPage() {
                   )}
 
                 {!isSignUp && (
-                  <Checkbox color="black" label="Remember me" {...form.getInputProps('rememberMe', { type: 'checkbox' })} />
+                  <Checkbox color={solid} iconColor={onSolid} label="Remember me" {...form.getInputProps('rememberMe', { type: 'checkbox' })} />
                 )}
 
-                <Button type="submit" color="black" radius={8} h={42} mt={8}>
+                <Button type="submit" color={solid} c={onSolid} radius={8} h={42} mt={8}>
                   {isSignUp ? 'Create Account' : 'Login'}
                 </Button>
 
@@ -182,7 +184,7 @@ export default function AccountPage() {
                 <Button className="account-google-button"variant="white" radius={10} h={54} aria-label="Continue with Google" >
                   <FcGoogle size={24} />
                 </Button>
-                <Button color="black" radius={10} h={54} aria-label="Continue with Apple" >
+                <Button color={solid} c={onSolid} radius={10} h={54} aria-label="Continue with Apple" >
                   <FaApple size={24} />
                 </Button>
               </SimpleGrid>

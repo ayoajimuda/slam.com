@@ -13,8 +13,8 @@
     min-height: 100vh;
     display: grid;
     grid-template-columns: 46.5% 1fr;;
-    background: #fff;
-    color: #000;
+    background: var(--background);
+    color: var(--foreground);
 }
 
 /* Photo Panel */
@@ -23,7 +23,7 @@
     top: 0;
     height: 100vh;
     overflow: hidden;
-    background: #f4f4f4;
+    background: var(--muted);
 }
 
 .account-photo {
@@ -62,7 +62,7 @@
 .account .account-toggle {
     margin-bottom: var(--toggle-gap, 24px);
     padding: 7px;
-    background: #f1f1f1;
+    background: var(--muted);
 }
 
 .account .account-toggle-thumb {
@@ -73,7 +73,7 @@
   display: grid;
   place-items: center;
   height: 48px;
-  color: #000;
+  color: var(--foreground);
   font-size: 18px;
   font-weight: 500;
   font-family: var(--font-barlow);
@@ -95,7 +95,7 @@
 .account .account-input {
     min-height: 40px;
     height: 40px;
-    border-color: #cfcfcf;
+    border-color: var(--line-strong);
     box-shadow: var(--soft-shadow);
     font-size: 16px;
 }
@@ -105,7 +105,7 @@
 }
 
 .account .account-divider .mantine-Divider-label {
-  color: #000;
+  color: var(--foreground);
   font-size: 13px;
 }
 
@@ -130,11 +130,11 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    color: #8a8a8a;
+    color: var(--text-faint);
 }
 
 .account .account-password-rule-met {
-    color: #2e7d32;
+    color: var(--success);
 }
 
 /* Switch between sign Up & Sign In */
@@ -143,14 +143,14 @@
     text-align: center;
     font-family: var(--font-barlow);
     font-size: 15px;
-    color: #555;
+    color: var(--text-muted);
 }
 
 .account-switch-link {
     padding: 0;
     border: none;
     background: none;
-    color: #000;
+    color: var(--foreground);
     font: inherit;
     font-weight: 600;
     text-decoration: underline;

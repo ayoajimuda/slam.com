@@ -25,6 +25,15 @@
   color: #000;
 }
 
+/* In dark mode the two layers swap colours, so the glitch still shows on a dark background. */
+.dark .home-glitch--black {
+  color: #fff;
+}
+
+.dark .home-glitch--white {
+  color: #000;
+}
+
 /* Playing in reverse keeps the white slices out of step with the black ones. */
 .home-glitch--white {
   color: #fff;
@@ -35,14 +44,6 @@
   animation-duration: 1.4s;
   animation-delay: 0s;
   animation-iteration-count: infinite;
-}
-
-.dark .home-glitch--black {
-  color: #fff;
-}
-
-.dark .home-glitch--white {
-  color: #000;
 }
 
 @keyframes home-glitch-effect {
