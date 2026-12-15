@@ -24,6 +24,18 @@
 .nav-menu-toggle[aria-expanded='true'] {
   color: transparent;
 }
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
 
 .nav-overlay {
   position: fixed;
@@ -104,6 +116,10 @@
   font-size: 20px;
   letter-spacing: 0.3em;
   color: rgba(0, 0, 0, 0.35);
+}
+
+.theme-toggle:hover {
+  transform: rotate(20deg);
 }
 
 @keyframes nav-overlay-in {

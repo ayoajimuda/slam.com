@@ -3,6 +3,7 @@ import { Bronson } from "./fonts";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import Menu from "@/components/Menu"
+import { themeScript } from "@/lib/themeScript";
 
 const inter = Inter({subsets:['latin'],variable:'--font-sans'});
 
@@ -58,7 +59,10 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#000000",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+  ],
 };
 
 export default function RootLayout({ children }) {
@@ -67,6 +71,10 @@ export default function RootLayout({ children }) {
       lang="en"
       className={cn("h-full", "antialiased", geistSans.variable, geistMono.variable, jetbrainsMono.variable, urbanist.variable, Bronson.variable, oswald.variable, anton.variable, barlow.variable, "font-sans", inter.variable)}
     >
+      <head>
+        {/* Sets light or dark mode before the page appears (see lib/themeScript.js) */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <Menu></Menu>
         {children}

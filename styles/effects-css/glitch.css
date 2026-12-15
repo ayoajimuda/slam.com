@@ -37,6 +37,14 @@
   animation-iteration-count: infinite;
 }
 
+.dark .home-glitch--black {
+  color: #fff;
+}
+
+.dark .home-glitch--white {
+  color: #000;
+}
+
 @keyframes home-glitch-effect {
   0% {
     opacity: 0;

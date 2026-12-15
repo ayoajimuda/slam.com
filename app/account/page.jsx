@@ -11,6 +11,7 @@ import { Check, Eye, EyeOff, X } from 'lucide-react';
 
 import { ACCOUNT_PHOTOS } from '@/data/photosHandle';
 import { PASSWORD_RULES } from '@/data/passwordRules';
+import { useIsDark } from '@/lib/useIsDark';
 
 import '@mantine/core/styles.css'
 import '@/styles/pages-css/account-page.css'
@@ -49,6 +50,10 @@ const pickPhoto = () => {
 };
 
 export default function AccountPage() {
+    const isDark = useIsDark();
+    const solid = isDark ? 'gray.0' : 'black';
+    const onSolid = isDark ? 'black' : 'white';
+
     // Starts empty so the server and browser render the same thing
     const [photo, setPhoto] = useState(null);  
     
