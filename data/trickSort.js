@@ -7,6 +7,8 @@ import ledgeTricks from './tricksLibrary/ledgeTricks'
 import freestyleTricks from './tricksLibrary/freestyleTricks'
 
 export const LEVELS = ['Foundation', 'Beginner', 'Intermediate', 'Advanced']
+export const STANCES = ['Regular', 'Fakie', 'Switch', 'Nollie']
+
 
 export const STYLES = [
   { slug: 'flatground', name: 'Flatground', description: 'Tricks on flat ground. Where every skater starts: pop, flip and balance with no obstacles.', tricks: flatTricks },

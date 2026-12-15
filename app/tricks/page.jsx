@@ -2,7 +2,7 @@ import { ALL_SLUG, STYLES } from '@/data/trickSort'
 import { TRICK_STYLE_PHOTOS } from '@/data/photosHandle'
 import PageHeader from '@/components/PageHeader'
 import StyleCarousel from './_components/StyleCarousel'
-import StyleStack from './_components/StyleStack'
+import StyleWheel from './_components/StyleWheel'
 import '@/styles/pages-css/tricks-page.css'
 
 export const metadata = {
@@ -35,8 +35,9 @@ export default function TricksPage() {
                 <StyleCarousel cards={cards} />
             </div>
             <div className='tricks-mobile-only'>
-                <StyleStack cards={cards} />
+                <StyleWheel cards={cards} />
             </div>
+            
         </div>
     )
 }
