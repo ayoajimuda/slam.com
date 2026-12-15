@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import useEmblaCarousel from 'embla-carousel-react'
 import StyleCard from './StyleCard'
+import '@/styles/components-css/tricks-component.css'
 
 export default function StyleCarousel({ cards }) {
     // loop: after the last card it wraps back round to the first

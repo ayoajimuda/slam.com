@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { LEVELS, STANCES, STYLES } from '@/data/trickSort'
+import '@/styles/components-css/tricks-component.css'
 
 // Style name for a trick, shown on the cards on the "all tricks" page
 const styleName = (slug) => STYLES.find((style) => style.slug === slug)?.name ?? slug ?? ''
@@ -162,8 +163,8 @@ export default function TrickGrid({ tricks, showCategory = false }) {
             ) : (
                 <ul className={layout === 'cards' ? 'tricks-grid' : 'tricks-list'}>
                     {visible.map((trick) => {
-                        // The small line of details: level · stance (· style on the all-tricks page)
-                        const details = [trick.level, stanceOf(trick), showCategory && styleName(trick.category)].filter(Boolean)
+                        // The small line of details after the bones: stance (· style on the all-tricks page)
+                        const details = [stanceOf(trick), showCategory && styleName(trick.category)].filter(Boolean)
                         return (
                             <li key={`${trick.category ?? ''}-${trick.name}`} className='tricks-card'>
                                 <div className='tricks-card-body'>
@@ -171,13 +172,29 @@ export default function TrickGrid({ tricks, showCategory = false }) {
                                     <h2 className='tricks-card-name'>{trick.name}</h2>
                                     <p className='tricks-card-note'>{trick.note}</p>
                                 </div>
-                                <p className='label tricks-card-foot'>{details.join(' · ').toUpperCase()}</p>
+                                <div className='tricks-card-foot'>
+                                    <BoneRating level={trick.level} />
+                                    <span className='label'>{details.join(' · ').toUpperCase()}</span>
+                                </div>
                             </li>
                         )
                     })}
                 </ul>
             )}
         </>
+    )
+}
+
+// Difficulty as broken bones: one per level, filled up to the trick's level (Beginner = 1, Advanced = 3).
+// The bone image is used as a mask, so its colour comes from CSS (see .tricks-bone).
+function BoneRating({ level }) {
+    const filled = LEVELS.indexOf(level) + 1
+    return (
+        <span className='tricks-bones' role='img' aria-label={`Difficulty: ${level}`} title={level}>
+            {LEVELS.map((name, i) => (
+                <span key={name} className={`tricks-bone${i < filled ? ' is-on' : ''}`} aria-hidden='true' />
+            ))}
+        </span>
     )
 }
 

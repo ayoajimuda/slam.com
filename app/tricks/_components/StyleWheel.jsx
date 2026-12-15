@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import '@/styles/components-css/tricks-component.css'
 
 // Phones: the style names sit around a cylinder that you spin by dragging up or down.
 // The name facing you is the selected style, and the background shows its photo.

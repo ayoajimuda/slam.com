@@ -1,0 +1,752 @@
+/* ═══════════════════════════════════════════════
+   Tricks components
+   StyleCarousel, StyleCard and StyleWheel (the /tricks page)
+   and TrickGrid (the /tricks/[category] pages).
+   Page layout is in styles/pages-css/tricks-page.css
+   ═══════════════════════════════════════════════ */
+
+/* ── Style carousel (/tricks) ───────────────────── */
+
+.style-carousel {
+  padding: 40px 0 0;
+}
+
+.style-carousel-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 6vw 0;
+}
+
+.style-carousel-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.style-carousel-count {
+  margin: 0 12px 0 0;
+}
+
+.style-carousel-count span {
+  color: var(--foreground);
+}
+
+.style-carousel-button {
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--foreground);
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.style-carousel-button:hover,
+.style-carousel-button:focus-visible {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+/* The viewport starts at the page margin and bleeds off the right edge,
+   so the next card peeks in and invites a swipe */
+.style-carousel-viewport {
+  overflow: hidden;
+  padding-left: 6vw;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+}
+
+.style-carousel-viewport:active {
+  cursor: grabbing;
+}
+
+.style-carousel-track {
+  display: flex;
+  margin-left: -16px; /* cancels the first slide's gap */
+}
+
+.style-carousel-slide {
+  flex: 0 0 min(440px, 84vw);
+  min-width: 0;
+  padding-left: 16px; /* gap between cards */
+}
+
+.style-carousel-progress {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+}
+
+.style-carousel-progress span {
+  flex: 1;
+  max-width: 48px;
+  height: 3px;
+  background: var(--border);
+  transition: background 0.3s ease;
+}
+
+.style-carousel-progress span.is-active {
+  background: var(--foreground);
+}
+
+/* ── Style card ─────────────────────────────────── */
+
+.style-card {
+  position: relative;
+  display: block;
+  height: clamp(420px, 58vh, 600px);
+  overflow: hidden;
+  background: #111;
+  color: #fff;
+  text-decoration: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.style-card-image {
+  object-fit: cover;
+  transition: transform 0.6s ease, filter 0.4s ease;
+}
+
+/* Dark fade at the bottom so the white text always reads */
+.style-card-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0) 22%),
+    linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.35) 45%, rgba(0, 0, 0, 0) 70%);
+}
+
+.style-card-top {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  right: 24px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.style-card-badge {
+  padding: 6px 10px;
+  background: #fff;
+  color: #000;
+  font-family: var(--font-condensed);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+}
+
+.style-card-bottom {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 24px;
+}
+
+.style-card-name {
+  font-family: var(--font-display);
+  font-size: clamp(48px, 6vw, 72px);
+  font-weight: 400;
+  line-height: 1.02;
+  text-transform: uppercase;
+  margin: 0 0 16px;
+}
+
+/* Highlight: a white block that wipes in behind the name on hover, turning the text black.
+   box-decoration-break makes it hug each line when a long name wraps onto two. */
+.style-card-name span {
+  padding: 0 6px;
+  margin-left: -6px;
+  background-image: linear-gradient(#fff, #fff);
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 0.35s ease, color 0.35s ease;
+}
+
+a.style-card:hover .style-card-name span,
+a.style-card:focus-visible .style-card-name span,
+a.style-card:active .style-card-name span {
+  background-size: 100% 100%;
+  color: #000;
+}
+
+.style-card-description {
+  max-width: 32ch;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+a.style-card:hover .style-card-image,
+a.style-card:focus-visible .style-card-image {
+  transform: scale(1.05);
+}
+
+a.style-card:focus-visible {
+  outline: 3px solid var(--foreground);
+  outline-offset: 3px;
+}
+
+/* Coming soon: black-and-white photo, name as an outline */
+.style-card.is-empty .style-card-image {
+  filter: grayscale(1) brightness(0.55);
+}
+
+.style-card.is-empty .style-card-name {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.85);
+}
+
+.style-card.is-empty .style-card-description {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* The colour a trick's name turns when you hover its card. Change it here. */
+.tricks-toolbar,
+.tricks-grid,
+.tricks-list {
+  --tricks-accent: #2f2bf5;
+}
+
+/* ── Toolbar: search, filters, sort, layout ─────── */
+
+.tricks-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 32px;
+  padding: 28px 6vw 0;
+}
+
+/* A group of controls sitting side by side */
+.tricks-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+/* Small grey label above each control */
+.tricks-control {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tricks-control .label {
+  margin: 0;
+}
+
+/* Shared look for the search box, dropdowns and pill buttons: rounded, light border */
+.tricks-select,
+.tricks-search,
+.tricks-pill {
+  height: 56px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-condensed);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.tricks-select:hover,
+.tricks-search:hover,
+.tricks-pill:hover {
+  border-color: rgba(0, 0, 0, 0.35);
+}
+
+.tricks-select:focus-visible,
+.tricks-search:focus-within,
+.tricks-pill:focus-visible {
+  outline: none;
+  border-color: var(--tricks-accent);
+  box-shadow: 0 0 0 1px var(--tricks-accent);
+}
+
+/* Dropdowns. appearance: none removes the browser's own styling; the chevron is an inline SVG. */
+.tricks-select {
+  appearance: none;
+  min-width: 160px;
+  padding: 0 44px 0 22px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23111' stroke-width='1.6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 20px center;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+/* Search box: icon, text field, and a "/" hint showing the keyboard shortcut */
+.tricks-control-search {
+  flex: 1 1 240px;
+  max-width: 440px;
+}
+
+/* The left group (search + filters) takes the spare space, so everything fits on one row */
+.tricks-controls:first-child {
+  flex: 1 1 auto;
+}
+
+.tricks-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px 0 20px;
+}
+
+.tricks-search-icon {
+  flex: none;
+  color: rgba(0, 0, 0, 0.5);
+}
+
+.tricks-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: none;
+  font: inherit;
+  letter-spacing: 0.02em;
+  color: inherit;
+}
+
+.tricks-search input::placeholder {
+  color: rgba(0, 0, 0, 0.45);
+}
+
+/* Hide the browser's own clear (×) button; Escape clears instead */
+.tricks-search input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.tricks-search-key {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-family: var(--font-condensed);
+  font-size: 14px;
+  color: rgba(0, 0, 0, 0.5);
+}
+
+/* Cards / List switch and other pill buttons */
+.tricks-layout {
+  display: flex;
+  gap: 8px;
+}
+
+.tricks-pill {
+  padding: 0 28px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.tricks-pill[aria-pressed='true'] {
+  border-color: var(--foreground);
+  background-color: var(--foreground);
+  color: var(--background);
+}
+
+/* Row under the toolbar: "Clear all filters" on the left, the count on the right */
+.tricks-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 24px;
+  padding: 18px 6vw 0;
+}
+
+.tricks-clear {
+  padding: 0 0 2px;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  background: none;
+  font-family: var(--font-condensed);
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  color: rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+}
+
+.tricks-clear:hover {
+  color: var(--foreground);
+}
+
+.tricks-count {
+  margin: 0;
+}
+
+/* ── Trick cards (Cards layout) ─────────────────── */
+
+.tricks-grid,
+.tricks-list {
+  list-style: none;
+  margin: 40px 6vw 0;
+  padding: 0;
+}
+
+.tricks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 24px;
+}
+
+.tricks-card {
+  container-type: inline-size; /* lets the name size itself to the card (see .tricks-card-name) */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--background);
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.tricks-grid .tricks-card {
+  min-height: 440px;
+}
+
+/* Name sits at the bottom of the card, the time at the top */
+.tricks-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 20px 24px;
+}
+
+.tricks-card-time {
+  margin: 0;
+}
+
+.tricks-card-name {
+  margin: auto 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(34px, 17cqi, 68px); /* cqi = % of the card's width, so names fit any card size */
+  font-weight: 400;
+  line-height: 0.95;
+  text-transform: uppercase;
+  transition: color 0.25s ease;
+}
+
+/* The tip is only shown in the List layout */
+.tricks-grid .tricks-card-note {
+  display: none;
+}
+
+/* Grey strip along the bottom: difficulty bones, then stance (· style) */
+.tricks-card-foot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  background: var(--muted);
+}
+
+.tricks-card-foot .label {
+  margin: 0;
+  letter-spacing: 0.18em;
+}
+
+/* ── Difficulty bones ───────────────────────────── */
+
+.tricks-bones {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+}
+
+/* Each bone is the broken-bone image used as a mask, so it's drawn in the current text colour */
+.tricks-bone {
+  width: 22px;
+  height: 22px;
+  background-color: currentColor;
+  -webkit-mask: url('/images/icons/broken-bone.png') center / contain no-repeat;
+  mask: url('/images/icons/broken-bone.png') center / contain no-repeat;
+  opacity: 0.18;
+}
+
+.tricks-bone.is-on {
+  opacity: 1;
+}
+
+/* Hover: darker border, warm tint, name turns the accent colour */
+.tricks-card:hover {
+  border-color: var(--foreground);
+  background-color: #f6f5f0;
+}
+
+.tricks-card:hover .tricks-card-name {
+  color: var(--tricks-accent);
+}
+
+/* ── List layout ────────────────────────────────── */
+
+.tricks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tricks-list .tricks-card {
+  flex-direction: row;
+  align-items: stretch;
+}
+
+.tricks-list .tricks-card-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'name time'
+    'note time';
+  column-gap: 24px;
+  row-gap: 6px;
+  padding: 20px 24px;
+}
+
+.tricks-list .tricks-card-name {
+  grid-area: name;
+  margin: 0;
+  font-size: 34px;
+}
+
+.tricks-list .tricks-card-note {
+  grid-area: note;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+  color: rgba(0, 0, 0, 0.62);
+}
+
+.tricks-list .tricks-card-time {
+  grid-area: time;
+  align-self: center;
+}
+
+.tricks-list .tricks-card-foot {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  min-width: 260px;
+  border-top: 0;
+  border-left: 1px solid var(--border);
+}
+
+/* ── Nothing matches ────────────────────────────── */
+
+.tricks-empty {
+  margin: 40px 6vw 0;
+  padding: 56px 24px;
+  border: 1px dashed rgba(0, 0, 0, 0.25);
+  border-radius: 20px;
+  text-align: center;
+  font-size: 17px;
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.tricks-empty p {
+  margin: 0 0 18px;
+}
+
+/* ── Phones ─────────────────────────────────────── */
+
+@media (max-width: 600px) {
+  /* The wheel fills most of the screen, with the selected style's photo behind it */
+  .style-wheel {
+    position: relative;
+    min-height: 78svh;
+    margin-top: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    color: #fff;
+    background: #111;
+  }
+
+  .style-wheel-backgrounds {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Every photo is stacked here; only the selected one is faded in */
+  .style-wheel-photo {
+    object-fit: cover;
+    opacity: 0;
+    transform: scale(1.06);
+    transition: opacity 0.6s ease, transform 1.2s ease;
+  }
+
+  .style-wheel-photo.is-active {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .style-wheel-photo.is-empty {
+    filter: grayscale(1) brightness(0.6);
+  }
+
+  /* Darkens the photo so the white names always read */
+  .style-wheel-shade {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at center, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.7) 75%),
+      linear-gradient(to bottom, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, 0.6));
+  }
+
+  /* The area you drag. touch-action: none lets a vertical drag spin the wheel
+     instead of scrolling the page; scroll by dragging above or below it. */
+  .style-wheel-drum {
+    position: relative;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .style-wheel-drum:active {
+    cursor: grabbing;
+  }
+
+  /* ── React Wheel Picker's parts (it marks them with data-rwp-… attributes) ── */
+
+  /* Every name on the cylinder: big, faded white */
+  .style-wheel [data-rwp-option] {
+    font-family: var(--font-display);
+    font-size: min(56px, 13vw);
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: rgba(255, 255, 255, 0.3);
+  }
+
+  /* The band in the middle, which shows the name at the front at full brightness */
+  .style-wheel [data-rwp-highlight-wrapper] {
+    font-family: var(--font-display);
+    font-size: min(56px, 13vw);
+    font-weight: 400;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: #fff;
+  }
+
+  .style-wheel [data-rwp]:focus-visible [data-rwp-highlight-wrapper] {
+    outline: 2px solid #fff;
+    outline-offset: -2px;
+  }
+
+  /* "Coming soon" styles: the name is drawn as an outline */
+  .style-wheel .is-empty {
+    color: transparent;
+    -webkit-text-stroke: 1px currentColor;
+  }
+
+  .style-wheel [data-rwp-option] .is-empty {
+    -webkit-text-stroke-color: rgba(255, 255, 255, 0.4);
+  }
+
+  .style-wheel [data-rwp-highlight-wrapper] .is-empty {
+    -webkit-text-stroke-color: #fff;
+  }
+
+  .style-wheel-info {
+    position: relative;
+    min-height: 92px;
+    padding: 0 32px;
+    text-align: center;
+  }
+
+  .style-wheel-info .style-card-badge {
+    display: inline-block;
+    margin-bottom: 12px;
+  }
+
+  .style-wheel-description {
+    max-width: 30ch;
+    margin: 0 auto;
+    font-size: 17px;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  /* ── Phones: style pages ── */
+
+  /* Controls share the width: search full width, then two per row */
+  .tricks-controls {
+    width: 100%;
+  }
+
+  .tricks-control {
+    flex: 1 1 calc(50% - 8px);
+    min-width: 0;
+  }
+
+  .tricks-control-search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .tricks-select {
+    width: 100%;
+    min-width: 0;
+    height: 50px;
+    padding-left: 18px;
+  }
+
+  .tricks-search,
+  .tricks-pill {
+    height: 50px;
+  }
+
+  .tricks-layout .tricks-pill {
+    flex: 1;
+    padding: 0 12px;
+  }
+
+  .tricks-grid,
+  .tricks-list {
+    margin: 28px 16px 0;
+  }
+
+  .tricks-grid {
+    gap: 16px;
+  }
+
+  .tricks-grid .tricks-card {
+    min-height: 300px;
+  }
+
+  /* List layout stacks the details under the name on phones */
+  .tricks-list .tricks-card {
+    flex-direction: column;
+  }
+
+  .tricks-list .tricks-card-foot {
+    min-width: 0;
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .tricks-list .tricks-card-name {
+    font-size: 30px;
+  }
+
+  .tricks-grid .tricks-card-name {
+    font-size: clamp(40px, 13cqi, 60px);
+  }
+}

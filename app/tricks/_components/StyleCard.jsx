@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import '@/styles/components-css/tricks-component.css'
 
 // One photo card for a trick style. Used by the desktop carousel and the phone card stack.
 export default function StyleCard({ card, priority }) {
