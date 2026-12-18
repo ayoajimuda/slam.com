@@ -13,12 +13,16 @@
   cursor: pointer;
   font-family: var(--font-condensed);
   font-weight: 700;
-  font-size: (20px, 2.2vw, 32px);  
+  font-size: clamp(20px, 2.2vw, 32px);  
   letter-spacing: 0.25em;
   line-height: 1;
   color: var(--foreground);
   transition: color 0.2s, opacity 0.2s;
   padding: 0 4px 0;
+}
+
+.nav-menu-toggle span {
+  margin-right: -0.15em;
 }
 
 .nav-menu-toggle:hover {

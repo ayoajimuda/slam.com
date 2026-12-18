@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import '@/styles/components/menu.css'
+import '@/styles/components/Menu.css'
 import ThemeToggle from '@/components/shared/ThemeToggle'
 
 function MenuLink({ href, index, onNavigate, children }) {
@@ -55,9 +55,9 @@ export default function Menu() {
         <>
             <div className="nav-top-actions">
                 <ThemeToggle/>
-                <button className="nav-menu-toggle" ref={menuButtonRef} aria-expanded={open} aria-controls="main-menu" onClick={() => setOpen(true)}>
-                    MENU
-                </button>
+                <button type="button" className="nav-menu-toggle" ref={menuButtonRef} aria-expanded={open} aria-controls="main-menu" onClick={() => setOpen(true)}>
+                    <span aria-hidden="true">+</span> MENU
+                </button>            
             </div>
 
             {open && (

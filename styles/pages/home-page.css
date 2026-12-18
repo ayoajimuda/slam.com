@@ -41,7 +41,7 @@
   top: 15vh;
   bottom: 15vh;
   width: 3px;
-  background: var(--accent);
+  background: #000;
   z-index: 1;
 }
 
@@ -93,13 +93,14 @@
   position: absolute;
   top: clamp(110px, 12vw, 140px);
   bottom: 32px;
+  right: 36px;
   margin: 0;
   overflow: hidden;
   white-space: nowrap;
   font-family: var(--font-condensed);
   font-size: 15px;
   letter-spacing: 0.2em;
-  color: var(--text-faint);
+  color: #000;
   writing-mode: vertical-rl;
 }
 
