@@ -2,6 +2,7 @@ import { Geist, Geist_Mono, JetBrains_Mono, Urbanist, Oswald, Barlow_Condensed, 
 import { Bronson } from "./fonts";
 import "./globals.css";
 import { cn } from "@/lib/utils";
+import Header from "@/components/layout/Header";
 
 const inter = Inter({subsets:['latin'],variable:'--font-sans'});
 
@@ -67,6 +68,7 @@ export default function RootLayout({ children }) {
       className={cn("h-full", "antialiased", geistSans.variable, geistMono.variable, jetbrainsMono.variable, urbanist.variable, Bronson.variable, oswald.variable, anton.variable, barlow.variable, "font-sans", inter.variable)}
     >
       <body className="min-h-full flex flex-col">
+        <Header/>
         {children}
       </body>
     </html>

@@ -1,11 +1,27 @@
-import '../styles/components-css/Header.css'
+'use client'
 
-export default function Header({ number, title, description }) {
+import Image from 'next/image'
+import Link from 'next/link'
+import { useState } from 'react'
+import '@/styles/components/Header.css'
+
+/** Site header: logo on the left, menu button on the right. Sits over the top of every page. */
+export default function Header() {
+  const [menuOpen, setMenuOpen] = useState(false)
+
   return (
-    <div className="header">
-      <p className="label">{number} / LEARN &amp; RIDE</p>
-      <h1 className="header-title">{title}</h1>
-      <p className="header-description">{description}</p>
-    </div>
+    <header className="site-header">
+      <Link href="/" className="site-logo" aria-label="SLAM.COM home">
+        <Image src="/images/logo.png" alt="" width={90} height={77} priority />
+      </Link>
+      <button
+        type="button"
+        className="site-menu-button"
+        aria-expanded={menuOpen}
+        onClick={() => setMenuOpen((open) => !open)}
+      >
+        <span aria-hidden="true">{menuOpen ? '–' : '+'}</span> MENU
+      </button>
+    </header>
   )
 }
