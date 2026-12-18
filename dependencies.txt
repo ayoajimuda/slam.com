@@ -5,7 +5,6 @@ npx shadcn@latest init
 npm install tailwind @tailwindcss/vite
 npm install tailwindcss @tailwindcss/postcss postcss
 npm init playwright@latest
-npm install --save-dev @testing-library/react @testing-library/dom
 npm install --save-dev @testing-library/react @testing-library/dom @types/react @types/react-dom
 npm install --save-dev jest
 npm i embla-carousel-react
