@@ -3,8 +3,8 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import '@/styles/components-css/menu.css'
-import ThemeToggle from '@/components/ThemeToggle'
+import '@/styles/components/menu.css'
+import ThemeToggle from '@/components/shared/ThemeToggle'
 
 function MenuLink({ href, index, onNavigate, children }) {
     const pathname = usePathname()
@@ -53,14 +53,12 @@ export default function Menu() {
 
     return (
         <>
-            <header>
-                <div className="nav-top-actions">
-                    <ThemeToggle/>
-                    <button className="nav-menu-toggle" ref={menuButtonRef} aria-expanded={open} aria-controls="main-menu" onClick={() => setOpen(true)}>
-                        MENU
-                    </button>
-                </div>
-            </header>
+            <div className="nav-top-actions">
+                <ThemeToggle/>
+                <button className="nav-menu-toggle" ref={menuButtonRef} aria-expanded={open} aria-controls="main-menu" onClick={() => setOpen(true)}>
+                    MENU
+                </button>
+            </div>
 
             {open && (
                 <div className="nav-overlay" role="dialog" aria-modal="true" aria-label="Main navigation" onClick={closeMenu}>
@@ -73,13 +71,13 @@ export default function Menu() {
                     <div className="nav-rule" />
 
                     <nav id="main-menu" className="nav-grid" onClick={(e) => e.stopPropagation()}>
-                        <MenuLink href="/" index={0} onNavigate={handleNav}>TRICK LIBRARY</MenuLink>
-                        <MenuLink href="/tricks" index={1} onNavigate={handleNav}>MY PROGRESS</MenuLink>
-                        <MenuLink href="/progress" index={2} onNavigate={handleNav}>SKATE MAP</MenuLink>
-                        <MenuLink href="/map" index={3} onNavigate={handleNav}>CUSTOMIZE</MenuLink>
-                        <MenuLink href="/customize" index={4} onNavigate={handleNav}>BLOG/GUIDES</MenuLink>
-                        <MenuLink href="/blog" index={5} onNavigate={handleNav}>COMMUNITY</MenuLink>
-                        <MenuLink href="/community" index={6} onNavigate={handleNav}>ACCOUNT</MenuLink>
+                        <MenuLink href="/tricks" index={0} onNavigate={handleNav}>TRICK LIBRARY</MenuLink>
+                        <MenuLink href="/progress" index={1} onNavigate={handleNav}>MY PROGRESS</MenuLink>
+                        <MenuLink href="/map" index={2} onNavigate={handleNav}>SKATE MAP</MenuLink>
+                        <MenuLink href="/customize" index={3} onNavigate={handleNav}>CUSTOMIZE</MenuLink>
+                        <MenuLink href="/blog" index={4} onNavigate={handleNav}>BLOG/GUIDES</MenuLink>
+                        <MenuLink href="/community" index={5} onNavigate={handleNav}>COMMUNITY</MenuLink>
+                        <MenuLink href="/account" index={6} onNavigate={handleNav}>ACCOUNT</MenuLink>
                     </nav>
 
                     <p className="nav-footer">SLAM.COM — EST. 2026</p>

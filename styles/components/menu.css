@@ -1,8 +1,7 @@
+
 .nav-top-actions {
-  position: fixed;
-  top: 48px;
-  right: 64px;
-  z-index: 200;
+  pointer-events: auto;
+  margin-top: clamp(8px, 1.6vw, 22px);
   display: flex;
   align-items: center;
   gap: 20px;
@@ -14,11 +13,26 @@
   cursor: pointer;
   font-family: var(--font-condensed);
   font-weight: 700;
-  font-size: 20px;
+  font-size: (20px, 2.2vw, 32px);  
   letter-spacing: 0.25em;
+  line-height: 1;
   color: var(--foreground);
-  transition: color 0.2s;
-  padding: 0 4px;
+  transition: color 0.2s, opacity 0.2s;
+  padding: 0 4px 0;
+}
+
+.nav-menu-toggle:hover {
+  opacity: 0.75;
+}
+
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: var(--foreground);
+  cursor: pointer;
 }
 
 .nav-menu-toggle[aria-expanded='true'] {
@@ -35,6 +49,7 @@
   justify-content: center;
   padding-left: 8vw;
   animation: nav-overlay-in 0.3s ease forwards;
+  pointer-events: auto;
 }
 
 .nav-close {
@@ -103,7 +118,7 @@
   font-family: var(--font-condensed);
   font-size: 20px;
   letter-spacing: 0.3em;
-  color: rgba(0, 0, 0, 0.35);
+  color: var(--text-faint);
 }
 
 @keyframes nav-overlay-in {
@@ -128,8 +143,6 @@
 
 @media (max-width: 760px) {
   .nav-top-actions {
-    top: 16px;
-    right: 16px;
     gap: 12px;
   }
 

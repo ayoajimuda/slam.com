@@ -3,6 +3,7 @@ import { Bronson } from "./fonts";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import Header from "@/components/layout/Header";
+import ThemeScript from "@/components/shared/ThemeScript";
 
 const inter = Inter({subsets:['latin'],variable:'--font-sans'});
 
@@ -58,15 +59,23 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#000000",
+  // Browser bar colour on phones, matching the device's light/dark setting
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+  ],
 };
 
 export default function RootLayout({ children }) {
   return (
     <html
+      suppressHydrationWarning
       lang="en"
-      className={cn("h-full", "antialiased", geistSans.variable, geistMono.variable, jetbrainsMono.variable, urbanist.variable, Bronson.variable, oswald.variable, anton.variable, barlow.variable, "font-sans", inter.variable)}
+      className={cn("h-full", "antialiased", geistSans.variable, geistMono.variable, "font-mono", jetbrainsMono.variable, urbanist.variable, Bronson.variable, oswald.variable, anton.variable, barlow.variable)}
     >
+      <head>
+        <ThemeScript/>
+      </head>
       <body className="min-h-full flex flex-col">
         <Header/>
         {children}

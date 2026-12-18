@@ -1,0 +1,68 @@
+/* ═══════════════════════════════════════════════
+   Page transitions (app/template.jsx)
+   The old page fades out quickly, then the new one fades in
+   while rising a few pixels. Short enough not to slow anyone down.
+   ═══════════════════════════════════════════════ */
+
+:root {
+  --page-exit-duration: 140ms;
+  --page-enter-duration: 260ms;
+  --page-enter-rise: 12px; /* how far the new page rises as it fades in */
+}
+
+/* Wrapper so the whole page is one piece to animate. It fills the page the same way the
+   page itself did before (the body is a flex column), so nothing's layout changes. */
+.page-transition {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  min-width: 0;
+}
+
+/* Old page: quick fade out */
+::view-transition-old(.page-exit) {
+  animation: var(--page-exit-duration) ease-in both page-fade-out;
+}
+
+/* New page: fades in and rises, starting once the old page has gone */
+::view-transition-new(.page-enter) {
+  animation: var(--page-enter-duration) cubic-bezier(0.2, 0.7, 0.2, 1) var(--page-exit-duration) both page-rise-in;
+}
+
+/* The menu button and anything else outside the page stay still */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+/* Clicks during the short animation still reach the page */
+::view-transition {
+  pointer-events: none;
+}
+
+@keyframes page-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--page-enter-rise));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* People who ask their device for less motion get an instant change */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

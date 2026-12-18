@@ -1,4 +1,4 @@
-/* Site header: logo and menu button, laid over the top of the page. */
+/* Site header: logo on the left, theme toggle and menu (components/shared/Menu.jsx) on the right. */
 
 .site-header {
   --edge: clamp(20px, 2.5vw, 40px);
@@ -11,15 +11,12 @@
   align-items: flex-start;
   justify-content: space-between;
   z-index: 10;
+  /* Clicks on the empty middle of the header reach the page underneath. */
   pointer-events: none;
 }
 
-.site-logo,
-.site-menu-button {
-  pointer-events: auto;
-}
-
 .site-logo {
+  pointer-events: auto;
   display: block;
   width: clamp(60px, 6.25vw, 90px);
 }
@@ -28,29 +25,4 @@
   display: block;
   width: 100%;
   height: auto;
-}
-
-/* White with "difference" blending, so it reads on both the dark home photo and light pages. */
-.site-menu-button {
-  margin-top: clamp(8px, 1.6vw, 22px);
-  padding: 4px 0;
-  border: 0;
-  background: none;
-  color: #fff;
-  mix-blend-mode: difference;
-  cursor: pointer;
-  font-family: var(--font-sans), system-ui, sans-serif;
-  font-weight: 700;
-  font-size: clamp(20px, 2.2vw, 32px);
-  letter-spacing: 0.01em;
-  line-height: 1;
-}
-
-.site-menu-button span {
-  display: inline-block;
-  width: 0.7em;
-}
-
-.site-menu-button:hover {
-  opacity: 0.75;
 }
