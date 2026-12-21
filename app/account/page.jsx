@@ -1,192 +1,240 @@
 'use client'
 
-import Image from 'next/image';
-import { React, useEffect, useState } from 'react'
-import { useForm } from '@mantine/form';
-import { FaApple } from 'react-icons/fa';
-import { FcGoogle } from 'react-icons/fc';
-import { Button, Checkbox, Divider, MantineProvider, PasswordInput, SegmentedControl, SimpleGrid, TextInput } from '@mantine/core'
-import { Check, Eye, EyeOff, X } from 'lucide-react';
+import { useEffect, useId, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { Check, Eye, EyeOff, X } from 'lucide-react'
+import { FaApple } from 'react-icons/fa'
+import { FcGoogle } from 'react-icons/fc'
 
-import { LOGIN_PHOTOS } from '@/data/photosHandle';
-import { PASSWORD_REQUIREMENTS } from '@/data/passwordRequirements';
-import { useIsDark } from '@/lib/useIsDark';
-import '@mantine/core/styles.css'
-import '@/styles/pages/account-page.css'
+import SplitLayout from '@/components/account/SplitLayout'
+import { LOGIN_PHOTOS } from '@/data/photosHandle'
+import { PASSWORD_REQUIREMENTS } from '@/data/passwordRequirements'
+import { saveDraft } from '@/lib/setupDraft'
 
-// Login options
-const LOGIN_OPTIONS = [
-    { label: 'Sign Up', value: 'Create Account'},
-    { label: 'Sign In', value: 'Login'},
-];
+const MODES = [
+    { value: 'signup', label: 'Sign Up' },
+    { value: 'signin', label: 'Sign In' },
+]
 
-const fieldProps = {
-    required: true,
-    withAsterisk: false,
-    radius: 5,
-    className: { input: 'account-input', label: 'account-label' },
-};
+const EMPTY_FORM = {
+    username: '',
+    email: '',
+    emailOrUsername: '',
+    password: '',
+    repeatedPassword: '',
+    rememberMe: false,
+}
 
-// Rotates the 
-const rotatingPhoto = () => {
-    let lastPhoto = null;
-
-    // Browser storage can be blocked, the image is still random without it
+// Picks a different side photo from last time (falls back to random if storage is blocked).
+function rotatingPhoto() {
+    let lastPhoto = null
     try {
-        lastPhoto = sessionStorage.getItem('account-photo');
+        lastPhoto = sessionStorage.getItem('account-photo')
     } catch {}
 
-    const choices = LOGIN_PHOTOS.filter((photo) => photo !== lastPhoto);
-    const photo = choices[Math.floor(Math.random() * choices.length)] ?? LOGIN_PHOTOS[0];
+    const choices = LOGIN_PHOTOS.filter((photo) => photo !== lastPhoto)
+    const photo = choices[Math.floor(Math.random() * choices.length)] ?? LOGIN_PHOTOS[0]
 
     try {
-        sessionStorage.setItem('account-photo', photo);
+        sessionStorage.setItem('account-photo', photo)
     } catch {}
+    return photo
+}
 
-    return photo;
-};
+// Returns an error message per field, or an empty object when the form is valid.
+function validate(values, mode) {
+    const errors = {}
+    if (mode === 'signup') {
+        if (!values.username.trim()) errors.username = 'Enter a username'
+        if (!/^\S+@\S+\.\S+$/.test(values.email)) errors.email = 'Enter a valid email address'
+        if (!PASSWORD_REQUIREMENTS.every((rule) => rule.test(values.password))) {
+            errors.password = 'Password does not meet the requirements'
+        }
+        if (values.repeatedPassword !== values.password) errors.repeatedPassword = 'Passwords do not match'
+    } else {
+        if (!values.emailOrUsername.trim()) errors.emailOrUsername = 'Enter your email or username'
+        if (!values.password) errors.password = 'Enter your password'
+    }
+    return errors
+}
+
+/** Text input with an uppercase label above it and an error message below. */
+function Field({ label, error, children, id }) {
+    return (
+        <div className="field">
+            <label htmlFor={id} className="field-label">{label}</label>
+            {children}
+            {error && <p className="field-error" id={`${id}-error`}>{error}</p>}
+        </div>
+    )
+}
+
+/** Password input with a show/hide button. */
+function PasswordInput({ error, ...inputProps }) {
+    const [visible, setVisible] = useState(false)
+    return (
+        <div className="field-password">
+            <input
+                {...inputProps}
+                className="field-input"
+                type={visible ? 'text' : 'password'}
+                placeholder="Enter your password"
+            />
+            <button
+                type="button"
+                className="field-eye"
+                onClick={() => setVisible((v) => !v)}
+                aria-label={visible ? 'Hide password' : 'Show password'}
+            >
+                {visible ? <EyeOff size={20} /> : <Eye size={20} />}
+            </button>
+        </div>
+    )
+}
 
 export default function Account() {
-    const isDark = useIsDark();
-    const solid = isDark ? 'gray.0' : 'black';
-    const onSolid = isDark ? 'black' : 'white';
+    const router = useRouter()
+    const id = useId()
 
     // Starts empty so the server and browser render the same thing
-    const [photo, setPhoto] = useState(null);
+    const [photo, setPhoto] = useState(null)
+    const [mode, setMode] = useState('signup')
+    const [values, setValues] = useState(EMPTY_FORM)
+    const [errors, setErrors] = useState({})
 
     useEffect(() => {
-        setPhoto(pickPhoto());
-    }, []);
+        setPhoto(rotatingPhoto())
+    }, [])
 
-    // Store every field values and updates it as the user types
-      const form = useForm({
-          initialValues: {
-          mode: 'signup', // Records which view is showing
-          username: '',
-          email: '',
-          emailOrUsername: '',
-          password: '',
-          repeatedPassword: '',
-          rememberMe: false,
-          },
+    const isSignUp = mode === 'signup'
 
-          // The rules only apply to sign up, so sign in just needs the existing password
-          validate: {
-            password: (value, values) =>
-              values.mode === 'signup' && !PASSWORD_RULES.every((rule) => rule.test(value))
-                ? 'Password does not meet requirements'
-                : null,
-              repeatedPassword: (value, values) =>
-                values.mode === 'signup' && value !== values.password
-                  ? 'Passwords do not match'
-                  : null,
-          }
-      });
+    const changeMode = (next) => {
+        setMode(next)
+        setErrors({})
+    }
 
-      const isSignUp = form.values.mode === 'signup';
+    // Updates one field and clears its error as soon as the user edits it
+    const update = (name) => (event) => {
+        const value = event.target.type === 'checkbox' ? event.target.checked : event.target.value
+        setValues((current) => ({ ...current, [name]: value }))
+        setErrors((current) => ({ ...current, [name]: undefined }))
+    }
 
-      // Clear any errors from the previous view when switching
-      const handleModeChange = (mode) => {
-        form.setFieldValue('mode', mode);
-        form.clearErrors()
-      };
+    // Props shared by every input: id, value, change handler and error state
+    const inputProps = (name) => ({
+        id: `${id}-${name}`,
+        value: values[name],
+        onChange: update(name),
+        'aria-invalid': Boolean(errors[name]),
+        'aria-describedby': errors[name] ? `${id}-${name}-error` : undefined,
+    })
 
-      // Password settings
-      const passwordProps = {
-          ...fieldProps,
-          placeholder: 'Enter your password',
-          visibilityToggleIcon: ({ reveal }) =>
-          reveal ? <EyeOff size={20} /> : <Eye size={20} />,
-      };    
-  
-      // Send the data to the API or auth provider created
-      // Avoid logging passwords, especially during app developments
-      const handleSubmit = (values) => {
-          console.log('Submitted:', {
-              mode: values.mode,
-              account: isSignUp ? values.email : values.emailOrUsername,
-              ...(!isSignUp && { rememberMe: values.rememberMe }),
-          });
-      };
+    // TODO (authentication): send the details to the API here. For now the form only
+    // checks the fields, then moves on so the rest of the flow can be tried.
+    const handleSubmit = (event) => {
+        event.preventDefault()
+        const found = validate(values, mode)
+        setErrors(found)
+        if (Object.keys(found).length > 0) return
 
+        if (isSignUp) {
+            saveDraft({ username: values.username.trim() })
+            router.push('/account/setup')
+        } else {
+            router.push('/')
+        }
+    }
 
     return (
-      <MantineProvider forceColorScheme={isDark ? 'dark' : 'light'}>
-        <main className="account">
-          <aside className="account-image-panel">
-            {photo && <Image src={photo} alt="" className="account-photo" fill priority sizes="(max-width: 900px) 0px, 47vw" />}
-          </aside>
-  
-          <section className={`account-form-panel ${isSignUp ? '' : 'account-login-panel'}`}>
-            <div className="account-form-content">
-              <h1 className="account-title">
-                {isSignUp ? 'Create your account' : 'Login to your account'}
-              </h1>
-  
-              <SegmentedControl fullWidth radius={10} transitionDuration={250} data={OPTIONS} classNames={{root: 'account-toggle', indicator: 'account-toggle-thumb', label: 'account-toggle-label', }} {...form.getInputProps('mode')} />
-  
-              <form className="account-form" onSubmit={form.onSubmit(handleSubmit)}>
-                {isSignUp ? (
-                  <>
-                    <TextInput {...fieldProps} label="Username" placeholder="Enter your username" autoComplete="username" {...form.getInputProps('username')} />
-                    <TextInput {...fieldProps} type="email" label="Email" placeholder="Enter your email" autoComplete="email" {...form.getInputProps('email')}/>
-                  </>) : (
-                  <TextInput {...fieldProps} label="Email/Username" placeholder="Enter your email or username" autoComplete="username" {...form.getInputProps('emailOrUsername')} />
-                )}
-  
-                <PasswordInput {...passwordProps} label="Password" autoComplete={isSignUp ? 'new-password' : 'current-password'} {...form.getInputProps('password')} />
-  
-                {isSignUp && (
-                  <ul className="account-password-rules" aria-label='Password requirements'>
-                    {PASSWORD_RULES.map((rule) => {
-                      const isMet = rule.test(form.values.password);
+        <SplitLayout photo={photo} backHref="/">
+            <h1 className="account-title">{isSignUp ? 'Create your account' : 'Login to your account'}</h1>
 
-                      return (
-                        <li key={rule.label} className={`account-password-rule ${isMet ? 'account-password-rule-met' : ''}`}>
-                          {isMet ? <Check size={14} aria-hidden="true" /> : <X size={14} aria-hidden="true" />}
-
-                          <span>{rule.label}</span>                      
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-
-                {isSignUp && (
-                  <PasswordInput {...passwordProps} label="Repeat the Password" autoComplete="new-password" {...form.getInputProps('repeatedPassword')}/> 
-                  )}
-
-                {!isSignUp && (
-                  <Checkbox color={solid} iconColor={onSolid} label="Remember me" {...form.getInputProps('rememberMe', { type: 'checkbox' })} />
-                )}
-
-                <Button type="submit" color={solid} c={onSolid} radius={8} h={42} mt={8}>
-                  {isSignUp ? 'Create Account' : 'Login'}
-                </Button>
-
-                {isSignUp && (
-                  <p className='account-switch'>
-                    Already have an account?{' '}
-                    <button type="button" className="account-switch-link" onClick={() => handleModeChange('signin')}>
-                      Sign in
-                    </button>                  
-                    </p>
-                  )}
-              </form>
-  
-              <Divider className="account-divider" color="#8a8a8a" label="or continue with" />
-  
-              <SimpleGrid cols={2} spacing={12}>
-                <Button className="account-google-button"variant="white" radius={10} h={54} aria-label="Continue with Google" >
-                  <FcGoogle size={24} />
-                </Button>
-                <Button color={solid} c={onSolid} radius={10} h={54} aria-label="Continue with Apple" >
-                  <FaApple size={24} />
-                </Button>
-              </SimpleGrid>
+            <div className="account-toggle" role="group" aria-label="Sign up or sign in">
+                {MODES.map((option) => (
+                    <button
+                        key={option.value}
+                        type="button"
+                        className="account-toggle-option"
+                        aria-pressed={mode === option.value}
+                        onClick={() => changeMode(option.value)}
+                    >
+                        {option.label}
+                    </button>
+                ))}
             </div>
-          </section>
-        </main>
-      </MantineProvider>
-    );
-  }
+
+            <form className="account-form" onSubmit={handleSubmit} noValidate>
+                {isSignUp ? (
+                    <>
+                        <Field label="Username" id={`${id}-username`} error={errors.username}>
+                            <input className="field-input" placeholder="Enter your username" autoComplete="username"
+                                {...inputProps('username')} />
+                        </Field>
+                        <Field label="Email" id={`${id}-email`} error={errors.email}>
+                            <input className="field-input" type="email" placeholder="Enter your email" autoComplete="email"
+                                {...inputProps('email')} />
+                        </Field>
+                    </>
+                ) : (
+                    <Field label="Email/Username" id={`${id}-emailOrUsername`} error={errors.emailOrUsername}>
+                        <input className="field-input" placeholder="Enter your email or username" autoComplete="username"
+                            {...inputProps('emailOrUsername')} />
+                    </Field>
+                )}
+
+                <Field label="Password" id={`${id}-password`} error={errors.password}>
+                    <PasswordInput {...inputProps('password')} error={errors.password} autoComplete={isSignUp ? 'new-password' : 'current-password'} />
+                </Field>
+
+                {isSignUp && (
+                    <ul className="account-password-rules" aria-label="Password requirements">
+                        {PASSWORD_REQUIREMENTS.map((rule) => {
+                            const isMet = rule.test(values.password)
+                            return (
+                                <li key={rule.label} className={`account-password-rule ${isMet ? 'is-met' : ''}`}>
+                                    {isMet ? <Check size={14} aria-hidden="true" /> : <X size={14} aria-hidden="true" />}
+                                    <span>{rule.label}</span>
+                                    <span className="sr-only">{isMet ? '(done)' : '(not yet)'}</span>
+                                </li>
+                            )
+                        })}
+                    </ul>
+                )}
+
+                {isSignUp ? (
+                    <Field label="Repeat the password" id={`${id}-repeatedPassword`} error={errors.repeatedPassword}>
+                        <PasswordInput {...inputProps('repeatedPassword')} error={errors.repeatedPassword} autoComplete="new-password" />
+                    </Field>
+                ) : (
+                    <label className="account-remember">
+                        <input type="checkbox" checked={values.rememberMe} onChange={update('rememberMe')} />
+                        Remember me
+                    </label>
+                )}
+
+                <button type="submit" className="button-primary account-submit">
+                    {isSignUp ? 'Create Account' : 'Login'}
+                </button>
+
+                <p className="account-switch">
+                    {isSignUp ? 'Already have an account?' : "Don't have an account?"}{' '}
+                    <button type="button" className="account-switch-link" onClick={() => changeMode(isSignUp ? 'signin' : 'signup')}>
+                        {isSignUp ? 'Sign in' : 'Sign up'}
+                    </button>
+                </p>
+            </form>
+
+            <div className="account-divider"><span>or continue with</span></div>
+
+            {/* TODO (authentication): connect these to Google and Apple sign-in. */}
+            <div className="account-social">
+                <button type="button" className="account-social-button account-google" aria-label="Continue with Google">
+                    <FcGoogle size={24} />
+                </button>
+                <button type="button" className="account-social-button account-apple" aria-label="Continue with Apple">
+                    <FaApple size={24} />
+                </button>
+            </div>
+        </SplitLayout>
+    )
+}
