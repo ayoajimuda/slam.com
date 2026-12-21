@@ -11,7 +11,15 @@ export const BACKGROUND_PHOTOS = [
 
 // Handles the side image for the login page
 export const LOGIN_PHOTOS = [
-
+    '/images/site/Hero-Image.jpg',
+    '/images/site/Hero-Image-12.jpg',
+    '/images/site/Hero-Image-4.jpg',
+    '/images/site/Hero-Image-9.jpg',
+    '/images/site/Hero-Image-15.jpeg',
+    '/images/site/Hero-Image-7.jpg',
+    '/images/site/Hero-Image-14.jpg',
+    '/images/site/Hero-Image-13.jpg',
+    '/images/site/Hero-Image-5.jpg',
 ];
 
 export const CATALOGUE_PHOTOS = []
