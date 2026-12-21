@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import '@/styles/components/Menu.css'
+import '@/styles/components/menu.css'
 import ThemeToggle from '@/components/shared/ThemeToggle'
 
 function MenuLink({ href, index, onNavigate, children }) {

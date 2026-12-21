@@ -1,13 +1,12 @@
 'use client'
 
-import { useEffect, useId, useState } from 'react'
+import { useId, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Check, Eye, EyeOff, X } from 'lucide-react'
 import { FaApple } from 'react-icons/fa'
 import { FcGoogle } from 'react-icons/fc'
 
 import SplitLayout from '@/components/account/SplitLayout'
-import { LOGIN_PHOTOS } from '@/data/photosHandle'
 import { PASSWORD_REQUIREMENTS } from '@/data/passwordRequirements'
 import { saveDraft } from '@/lib/setupDraft'
 
@@ -23,22 +22,6 @@ const EMPTY_FORM = {
     password: '',
     repeatedPassword: '',
     rememberMe: false,
-}
-
-// Picks a different side photo from last time (falls back to random if storage is blocked).
-function rotatingPhoto() {
-    let lastPhoto = null
-    try {
-        lastPhoto = sessionStorage.getItem('account-photo')
-    } catch {}
-
-    const choices = LOGIN_PHOTOS.filter((photo) => photo !== lastPhoto)
-    const photo = choices[Math.floor(Math.random() * choices.length)] ?? LOGIN_PHOTOS[0]
-
-    try {
-        sessionStorage.setItem('account-photo', photo)
-    } catch {}
-    return photo
 }
 
 // Returns an error message per field, or an empty object when the form is valid.
@@ -96,15 +79,9 @@ export default function Account() {
     const router = useRouter()
     const id = useId()
 
-    // Starts empty so the server and browser render the same thing
-    const [photo, setPhoto] = useState(null)
     const [mode, setMode] = useState('signup')
     const [values, setValues] = useState(EMPTY_FORM)
     const [errors, setErrors] = useState({})
-
-    useEffect(() => {
-        setPhoto(rotatingPhoto())
-    }, [])
 
     const isSignUp = mode === 'signup'
 
@@ -146,7 +123,7 @@ export default function Account() {
     }
 
     return (
-        <SplitLayout photo={photo} backHref="/">
+        <SplitLayout backHref="/">
             <h1 className="account-title">{isSignUp ? 'Create your account' : 'Login to your account'}</h1>
 
             <div className="account-toggle" role="group" aria-label="Sign up or sign in">
