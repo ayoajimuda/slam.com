@@ -4,4 +4,4 @@ const ledgeTricks = [
   // { name: '', level: 'Beginner', note: '', time: '' },
 ]
 
-export default freestyleTricks
+export default ledgeTricks
