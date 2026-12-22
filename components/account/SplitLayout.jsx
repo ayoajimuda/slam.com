@@ -3,7 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import { LOGIN_PHOTOS } from '@/data/photosHandle'
-import '@/styles/pages/account-page.css'
+import '@/styles/components/splitlayout.css'
 
 // Rotates the photos on the side
 function rotatingPhoto() {

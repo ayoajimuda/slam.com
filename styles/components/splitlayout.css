@@ -1,0 +1,90 @@
+.split {
+  --panel-pad: clamp(24px, 3vw, 44px);
+
+  /* Colour shortcuts, also used by the pages placed inside the layout */
+  --ink: var(--foreground);
+  --paper: var(--background);
+  --line: var(--border);
+  --soft: var(--muted);
+  --quiet: var(--text-muted);
+
+  display: grid;
+  grid-template-columns: 47% 1fr;
+  min-height: 100vh;
+  min-height: 100svh;
+  width: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans, system-ui), sans-serif;
+}
+
+/* ── Photo ── */
+
+.split-photo-panel {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: #111;
+}
+
+.split-photo {
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.05);
+}
+
+/* ── Content ─── */
+
+.split-content-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 28px var(--panel-pad) 48px;
+}
+
+.split-content {
+  width: 100%;
+  max-width: 650px;
+  margin: 0 auto;
+}
+
+.split-content-centered {
+  justify-content: center;
+}
+
+/* ── Back button ── */
+
+.split-back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px;
+  margin-bottom: 28px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.split-back:hover {
+  background: var(--soft);
+}
+
+/* ── Smaller screens: hide the photo ─── */
+
+@media (max-width: 900px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+
+  .split-photo-panel {
+    display: none;
+  }
+}
