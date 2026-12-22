@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowRight, Check, Loader } from 'lucide-react'
 
-import SplitLayout from '@/components/account/SplitLayout'
+import SplitLayout from '@/app/account/_components/SplitLayout'
 import { LEVEL_OPTIONS, TRICKS_BY_LEVEL, TRICKS_SHOWN } from '@/data/onboarding'
 import { EMPTY_DRAFT, readDraft, saveDraft } from '@/lib/setupDraft'
 import '@/styles/pages/account-page.css'

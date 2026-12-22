@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 
-import SplitLayout from '@/components/account/SplitLayout'
+import SplitLayout from '@/app/account/_components/SplitLayout'
 import { LEARNING_OPTIONS, LEVEL_OPTIONS } from '@/data/onboarding'
 import { EMPTY_DRAFT, readDraft, saveDraft } from '@/lib/setupDraft'
 import '@/styles/pages/account-page.css'

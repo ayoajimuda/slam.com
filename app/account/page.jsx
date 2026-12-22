@@ -6,7 +6,7 @@ import { Check, Eye, EyeOff, X } from 'lucide-react'
 import { FaApple } from 'react-icons/fa'
 import { FcGoogle } from 'react-icons/fc'
 
-import SplitLayout from '@/components/account/SplitLayout'
+import SplitLayout from '@/app/account/_components/SplitLayout'
 import { PASSWORD_REQUIREMENTS } from '@/data/passwordRequirements'
 import { saveDraft } from '@/lib/setupDraft'
 import '@/styles/pages/account-page.css'

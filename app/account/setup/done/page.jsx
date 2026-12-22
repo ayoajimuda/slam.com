@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
-import SplitLayout from '@/components/account/SplitLayout'
+import SplitLayout from '@/app/account/_components/SplitLayout'
 import '@/styles/pages/account-page.css'
 
 export default function SetupDone() {
