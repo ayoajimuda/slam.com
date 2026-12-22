@@ -9,6 +9,7 @@ import { FcGoogle } from 'react-icons/fc'
 import SplitLayout from '@/components/account/SplitLayout'
 import { PASSWORD_REQUIREMENTS } from '@/data/passwordRequirements'
 import { saveDraft } from '@/lib/setupDraft'
+import '@/styles/pages/account-page.css'
 
 const MODES = [
     { value: 'signup', label: 'Sign Up' },

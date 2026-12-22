@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import SplitLayout from '@/components/account/SplitLayout'
 import { LEARNING_OPTIONS, LEVEL_OPTIONS } from '@/data/onboarding'
 import { EMPTY_DRAFT, readDraft, saveDraft } from '@/lib/setupDraft'
+import '@/styles/pages/account-page.css'
 
 /* Option cards that behave like radio buttons */
 function OptionCards({ name, legend, options, value, onChange, columns }) {

@@ -7,6 +7,7 @@ import { ArrowRight, Check, Loader } from 'lucide-react'
 import SplitLayout from '@/components/account/SplitLayout'
 import { LEVEL_OPTIONS, TRICKS_BY_LEVEL, TRICKS_SHOWN } from '@/data/onboarding'
 import { EMPTY_DRAFT, readDraft, saveDraft } from '@/lib/setupDraft'
+import '@/styles/pages/account-page.css'
 
 // Each tap moves a trick to the next state: not set → landed → still learning → not set
 const NEXT_STATE = { undefined: 'landed', landed: 'learning', learning: undefined }
