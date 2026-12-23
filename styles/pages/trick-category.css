@@ -1,0 +1,376 @@
+/* Trick category page (app/tricks/[category]/page.jsx + components/tricks/TrickBrowser.jsx).
+   Follows design/Trick Pages.jpg (1440 wide). */
+
+.trick-category {
+  --edge: clamp(20px, 2.8vw, 40px);
+  --ink: var(--foreground);
+  --paper: var(--background);
+  --line: var(--border);
+  --quiet: var(--text-muted);
+
+  min-height: 100vh;
+  min-height: 100svh;
+  width: 100%;
+  padding: clamp(110px, 10.4vw, 150px) var(--edge) 80px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans, system-ui), sans-serif;
+}
+
+.trick-category-title {
+  margin: 0 0 clamp(28px, 3.8vw, 54px);
+  font-family: var(--font-bronson, sans-serif), var(--font-sans, system-ui), sans-serif;
+  font-weight: 400;
+  font-size: clamp(40px, 5vw, 72px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  word-spacing: -0.15em;
+  text-transform: uppercase;
+}
+
+/* ── Toolbar ────────────────────────────────────────── */
+
+.tb-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 32px;
+  padding: 0 clamp(0px, 1.5vw, 20px);
+}
+
+.tb-filters,
+.tb-view {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.tb-view {
+  gap: 36px;
+}
+
+.tb-control {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tb-label {
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--quiet);
+}
+
+.tb-view .tb-label {
+  font-size: 12px;
+}
+
+/* Search box */
+.tb-search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: clamp(240px, 22vw, 320px);
+  height: 36px;
+  padding: 0 8px 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--quiet);
+  transition: border-color 0.2s;
+}
+
+.tb-search-box:focus-within {
+  border-color: var(--ink);
+}
+
+.tb-search-box input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12px;
+  outline: none;
+}
+
+.tb-search-box input::placeholder {
+  color: var(--text-subtle);
+}
+
+.tb-search-box kbd {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-family: inherit;
+  font-size: 10px;
+}
+
+/* Dropdowns */
+.tb-select {
+  position: relative;
+  display: block;
+}
+
+.tb-select select {
+  appearance: none;
+  min-width: 140px;
+  height: 36px;
+  padding: 0 34px 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.tb-select select:hover,
+.tb-select select:focus-visible {
+  border-color: var(--ink);
+  outline: none;
+}
+
+.tb-select svg {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* Cards / List toggle */
+.tb-layout {
+  display: flex;
+  gap: 8px;
+}
+
+.tb-layout button {
+  height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.tb-layout button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* "Clear all filters" and the count */
+.tb-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 24px;
+  margin: 16px 0 clamp(32px, 5vw, 72px);
+}
+
+.tb-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.tb-clear:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.tb-count {
+  margin: 0 0 0 auto;
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.tb-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 48px 0;
+  font-size: 16px;
+  color: var(--quiet);
+}
+
+.tb-empty p {
+  margin: 0;
+}
+
+/* ── Card grid ──────────────────────────────────────── */
+
+.tb-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 36px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tb-card {
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 372 / 530;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: var(--paper);
+  color: var(--ink);
+  text-decoration: none;
+  container-type: inline-size;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.tb-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--line-strong);
+}
+
+.tb-card:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.tb-card-body {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 6% 5%;
+}
+
+.tb-card-name {
+  font-family: var(--font-bronson, sans-serif), var(--font-sans, system-ui), sans-serif;
+  /* As big as the design, but small enough that the longest word (--longest letters) fits on one line */
+  font-size: min(15cqi, calc(86cqi / (var(--longest, 7) * 0.84)));
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  word-spacing: -0.15em;
+  text-transform: uppercase;
+}
+
+/* "BEGINNER · TRANSITIONS" strip */
+.tb-card-footer {
+  padding: 6.5% 6%;
+  border-top: 1px solid var(--line);
+  background: #f3f2ec;
+  color: var(--quiet);
+  font-family: var(--font-mono, ui-monospace), monospace;
+  font-size: clamp(11px, 4.4cqi, 16px);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Dark mode: swap the warm off-white strip for the theme's muted colour */
+.dark .tb-card-footer {
+  background: var(--muted);
+}
+
+/* ── List ───────────────────────────────────────────── */
+
+.tb-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.tb-row {
+  display: grid;
+  grid-template-columns: minmax(160px, 1.2fr) 3fr auto auto;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 8px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.tb-row:hover {
+  background: var(--muted);
+}
+
+.tb-row-name {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.tb-row-note {
+  font-size: 14px;
+  color: var(--quiet);
+}
+
+.tb-row-tag {
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ── Smaller screens ────────────────────────────────── */
+
+@media (max-width: 1200px) {
+  .tb-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+@media (max-width: 960px) {
+  .tb-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .tb-toolbar {
+    padding: 0;
+  }
+
+  .tb-filters,
+  .tb-search,
+  .tb-search-box {
+    width: 100%;
+  }
+
+  .tb-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px 12px;
+  }
+
+  .tb-row {
+    grid-template-columns: 1fr auto;
+  }
+
+  .tb-row-note {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
