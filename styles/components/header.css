@@ -1,0 +1,28 @@
+/* Site header: logo on the left, theme toggle and menu (components/shared/Menu.jsx) on the right. */
+
+.site-header {
+  --edge: clamp(20px, 2.5vw, 40px);
+
+  position: absolute;
+  top: clamp(16px, 2.2vw, 22px);
+  left: var(--edge);
+  right: var(--edge);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  z-index: 10;
+  /* Clicks on the empty middle of the header reach the page underneath. */
+  pointer-events: none;
+}
+
+.site-logo {
+  pointer-events: auto;
+  display: block;
+  width: clamp(60px, 6.25vw, 90px);
+}
+
+.site-logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}

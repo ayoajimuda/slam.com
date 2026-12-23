@@ -1,0 +1,524 @@
+/* Sign up / sign in page and the three setup steps (app/account).
+   Follows design/Sign Up.jpg, Sign Up 1.jpg, Sign Up 2.jpg and Welcome Page.jpg (1440 x 1024 frames).
+   The layout around them is in styles/components/split-layout.css. */
+
+/* ── Shared controls ────────────────────────────────── */
+
+.button-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 50px;
+  padding: 0 30px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.button-primary:hover {
+  opacity: 0.85;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.field-label,
+.setup-label {
+  display: block;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--quiet);
+}
+
+.field-input {
+  width: 100%;
+  height: 48px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.field-input::placeholder {
+  color: var(--text-subtle);
+}
+
+.field-input:focus {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+
+.field-input[aria-invalid='true'] {
+  border-color: var(--destructive);
+}
+
+.field-error {
+  margin: -2px 0 0 18px;
+  font-size: 13px;
+  color: var(--destructive);
+}
+
+.field-password {
+  position: relative;
+}
+
+.field-password .field-input {
+  padding-right: 52px;
+}
+
+.field-eye {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+/* ── Sign up / sign in ──────────────────────────────── */
+
+.account-title {
+  margin: 0 0 34px;
+  font-family: var(--font-bronson, sans-serif), var(--font-sans, system-ui), sans-serif;
+  font-weight: 400;
+  font-size: clamp(24px, 2.5vw, 36px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  word-spacing: -0.15em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.account-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 8px;
+  margin-bottom: 34px;
+  border-radius: 22px;
+  background: var(--soft);
+}
+
+.account-toggle-option {
+  height: 52px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.25s, color 0.25s;
+}
+
+.account-toggle-option[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.account-form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.account-password-rules {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 24px;
+  margin: -8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.account-password-rule {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--quiet);
+  transition: color 0.2s;
+}
+
+.account-password-rule svg {
+  flex-shrink: 0;
+  color: var(--text-subtle);
+}
+
+.account-password-rule.is-met,
+.account-password-rule.is-met svg {
+  color: var(--success);
+}
+
+.account-remember {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.account-remember input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--ink);
+}
+
+.account-submit {
+  width: 100%;
+  margin-top: 2px;
+}
+
+.account-switch {
+  margin: -6px 0 0;
+  font-size: 14px;
+  text-align: center;
+  color: var(--quiet);
+}
+
+.account-switch-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.account-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 28px 0 24px;
+  font-size: 14px;
+  color: var(--quiet);
+}
+
+.account-divider::before,
+.account-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.account-social {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.account-social-button {
+  display: grid;
+  place-items: center;
+  height: 60px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.account-social-button:hover {
+  opacity: 0.85;
+}
+
+.account-google {
+  border: 1px solid var(--line);
+  background: #fff;
+}
+
+.account-apple {
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ── Setup steps ────────────────────────────────────── */
+
+.setup-step {
+  margin: 0 0 14px;
+  font-size: 14px;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.setup-title {
+  margin: 0 0 24px;
+  font-family: var(--font-bronson, sans-serif), var(--font-sans, system-ui), sans-serif;
+  font-weight: 400;
+  font-size: clamp(34px, 3.9vw, 56px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  word-spacing: -0.15em;
+  text-transform: uppercase;
+}
+
+.setup-intro {
+  max-width: 600px;
+  margin: 0 0 44px;
+  font-size: clamp(16px, 1.35vw, 19px);
+  line-height: 1.65;
+  color: var(--quiet);
+}
+
+.setup-intro strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.setup-intro-short {
+  margin-top: -8px;
+  margin-bottom: 34px;
+}
+
+.setup-group {
+  margin: 0 0 32px;
+  padding: 0;
+  border: 0;
+}
+
+.setup-group > .setup-label {
+  margin-bottom: 12px;
+  font-size: 12px;
+}
+
+.setup-hint {
+  margin: -6px 0 14px;
+  font-size: 12px;
+  color: var(--quiet);
+}
+
+/* Option cards (radio buttons styled as cards) */
+.option-grid {
+  display: grid;
+  gap: 8px;
+}
+
+.option-grid-3 { grid-template-columns: repeat(3, 1fr); }
+.option-grid-2 { grid-template-columns: repeat(2, 1fr); }
+
+.option-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-height: 64px;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.option-card:hover {
+  border-color: var(--line-strong);
+}
+
+/* The real radio button stays in the page for keyboards and screen readers, just hidden. */
+.option-card input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.option-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.option-description {
+  font-size: 12px;
+  color: var(--quiet);
+}
+
+.option-card:has(input:checked) {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.option-card:has(input:checked) .option-description {
+  color: color-mix(in oklch, var(--paper) 75%, transparent);
+}
+
+.option-card:has(input:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.setup-handle-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.setup-continue-full {
+  width: 100%;
+}
+
+/* Trick chips (step 2) */
+.setup-label + .trick-grid {
+  margin-top: 14px;
+}
+
+.trick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trick-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 50px;
+  padding: 0 20px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.trick-chip:hover {
+  border-color: var(--line-strong);
+}
+
+.trick-chip.is-landed {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.trick-chip.is-learning {
+  border: 1px dashed var(--ink);
+  background: var(--soft);
+}
+
+.setup-more {
+  margin: 40px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--quiet);
+  font-family: inherit;
+  font-size: 14px;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Counts bar with Continue (step 2) */
+.xp-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 56px;
+  padding: 14px 12px 14px 24px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+}
+
+.xp-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 0;
+}
+
+.xp-counts {
+  font-size: 14px;
+  color: var(--quiet);
+}
+
+.xp-continue {
+  padding: 0 30px;
+}
+
+/* Step 3 */
+.setup-explore {
+  height: 50px;
+  padding: 0 30px;
+  font-size: 15px;
+}
+
+/* Screen-reader-only text */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Small screens ──────────────────────────────────── */
+
+@media (max-width: 560px) {
+  .option-grid-3,
+  .option-grid-2,
+  .setup-handle-row,
+  .account-password-rules {
+    grid-template-columns: 1fr;
+  }
+
+  .trick-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .xp-bar {
+    flex-wrap: wrap;
+    border-radius: 28px;
+  }
+
+  .xp-continue {
+    width: 100%;
+  }
+}
