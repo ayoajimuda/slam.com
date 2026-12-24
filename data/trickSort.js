@@ -1,8 +1,8 @@
-import foundationTricks from './tricksLibrary/foundationTricks'
-import streetTricks from './tricksLibrary/streetTricks'
-import rampTricks from './tricksLibrary/rampTricks'
-import ledgeTricks from './tricksLibrary/ledgeTricks'
-import freestyleTricks from './tricksLibrary/freestyleTricks'
+import foundationTricks from './trickLibrary/foundationTricks/all'
+import streetTricks from './trickLibrary/streetTricks/all'
+import rampTricks from './trickLibrary/rampTricks/all'
+import ledgeTricks from './trickLibrary/ledgeTricks/all'
+import freestyleTricks from './trickLibrary/freestyleTricks/all'
 
 export const LEVELS = ['Beginner', 'Intermediate', 'Advanced']
 export const STANCES = ['Regular', 'Fakie', 'Switch', 'Nollie']

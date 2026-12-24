@@ -18,12 +18,13 @@ export async function generateMetadata({ params }) {
 export default async function TrickCategoryPage({ params }) {
     const { category } = await params
     const page = getCategoryPage(category)
+    const cardFields = ({ slug, name, level, stance, note, category, categoryName, popularity }) => ({ slug, name, level, stance, note, category, categoryName, popularity })
     if (!page) notFound()
 
     return (
         <main className="trick-category">
             <h1 className="trick-category-title">{page.title}</h1>
-            <TrickBrowser categorySlug={page.slug} tricks={page.tricks} />
+            <TrickBrowser categorySlug={page.slug} tricks={page.tricks.map(cardFields)} />
         </main>
     )
 }
