@@ -3,6 +3,9 @@ import TrickBrowser from '../_components/TrickBrowser'
 import { allCategorySlugs, getCategoryPage } from '@/lib/tricks'
 import '@/styles/pages/trick-category.css'
 
+// Only what the cards and filters need; the long trick  
+const cardFields = ({ slug, name, level, stance, note, category, categoryName, popularity }) => ({ slug, name, level, stance, note, category, categoryName, popularity })
+
 // Creates all trick pages ahead of time (tricks/all, tricks/ foundation etc)
 export function generateStaticParams() {
     return allCategorySlugs().map((category) => ({ category }))
@@ -18,7 +21,6 @@ export async function generateMetadata({ params }) {
 export default async function TrickCategoryPage({ params }) {
     const { category } = await params
     const page = getCategoryPage(category)
-    const cardFields = ({ slug, name, level, stance, note, category, categoryName, popularity }) => ({ slug, name, level, stance, note, category, categoryName, popularity })
     if (!page) notFound()
 
     return (
