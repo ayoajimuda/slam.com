@@ -33,7 +33,7 @@ test.describe('Menu Section', () => {
 
     test('opens and closes with the button', async ({ page }) => {
         const menuButton = page.getByRole('button', { name: /menu/i })
-        await expec(menuButton).toHaveAttribute('aria-expanded', 'false')
+        await expect(menuButton).toHaveAttribute('aria-expanded', 'false')
         
         await menuButton.click()
         const dialog = page.getByRole('dialog', { name: 'Main navigation' })

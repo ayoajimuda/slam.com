@@ -42,7 +42,7 @@ test.describe('Login page', () => {
     })
 
     test('ticks off each password rule as it is met', async ({ page }) => {
-        const rules = pae.getByRole('list', { name: 'Password requirements' }).getByRole('listitem')
+        const rules = page.getByRole('list', { name: 'Password requirements' }).getByRole('listitem')
         await expect(rules).toHaveCount(5)
         await expect(page.locator('.account-password-rule.is-met')).toHaveCount(0)
 
@@ -51,14 +51,14 @@ test.describe('Login page', () => {
         await expect(rules.filter({ hasText: 'A lowercase letter' })).toHaveClass(/is-met/)
         await expect(rules.filter({ hasText: 'At least 10 characters' })).not.toHaveClass(/is-met/)
 
-        await password.fill(GOOD_PASSWORD)
+        await password.fill(PASSWORD)
         await expect(page.locator('.account-password-rule.is-met')).toHaveCount(5)
     })
 
     test('show/hide button reveals the password', async ({ page }) => {
         const password = page.locator('input[autocomplete="new-password"]').first()
         await password.fill('secret')
-        await expect(passowrd).toHaveAttribute('type', 'password')
+        await expect(password).toHaveAttribute('type', 'password')
         await page.getByRole('button', { name: 'Show password' }).first().click()
         await expect(password).toHaveAttribute('type', 'text')
     })
@@ -66,7 +66,7 @@ test.describe('Login page', () => {
     test('rejects passwords that do not match', async ({ page }) => {
         await page.getByLabel('Username').fill('ayo')
         await page.getByLabel('Email', { exact: true }).fill('ayo@example.com')
-        await page.locator('input[autocomplete="new-password"]').first().fill(GOOD_PASSWORD)
+        await page.locator('input[autocomplete="new-password"]').first().fill(PASSWORD)
         await page.locator('input[autocomplete="new-password"]').nth(1).fill('Different2026!')
         await page.getByRole('button', { name: 'Create Account' }).click()
         await expect(page.getByText('Passwords do not match')).toBeVisible()
@@ -93,8 +93,8 @@ test.describe('Login page', () => {
   test('a valid sign up moves on to setup step 1', async ({ page }) => {
     await page.getByLabel('Username').fill('Ayo Skates')
     await page.getByLabel('Email', { exact: true }).fill('ayo@example.com')
-    await page.locator('input[autocomplete="new-password"]').first().fill(GOOD_PASSWORD)
-    await page.locator('input[autocomplete="new-password"]').nth(1).fill(GOOD_PASSWORD)
+    await page.locator('input[autocomplete="new-password"]').first().fill(PASSWORD)
+    await page.locator('input[autocomplete="new-password"]').nth(1).fill(PASSWORD)
     await page.getByRole('button', { name: 'Create Account' }).click()
 
     await expect(page).toHaveURL(/\/account\/setup$/)
