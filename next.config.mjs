@@ -1,5 +1,10 @@
 import withSerwistInit from "@serwist/next";
 
+// Where the Django API runs. Next.js forwards every /api/* request there, so the browser only
+// ever talks to this site and the login cookie stays first-party. Set API_URL before
+// `npm run build` on the live site (rewrites are fixed at build time).
+const API_URL = process.env.API_URL || "http://127.0.0.1:8000";
+
 const withSerwist = withSerwistInit({
   swSrc: "app/sw.js",
   swDest: "public/sw.js",
@@ -8,6 +13,9 @@ const withSerwist = withSerwistInit({
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  async rewrites() {
+    return [{ source: "/api/:path*", destination: `${API_URL}/api/:path*` }]
+  },
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
