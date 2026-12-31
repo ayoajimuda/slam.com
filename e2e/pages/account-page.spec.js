@@ -1,7 +1,22 @@
-import { test, expect } from 'playwright/test';
+import { test, expect } from '@playwright/test'
+import { PASSWORD, currentUser, newSkater, signOut, signUp } from '../helpers/auth'
 
-// Password that passes every rule in data/passwordRequirements.js
-const PASSWORD = 'SkatingGo2027!'
+// Fills in the Sign Up form
+async function fillSignUp(page, { username, email, password }) {
+  await page.getByLabel('Username').fill(username)
+  await page.getByLabel('Email', { exact: true }).fill(email)
+  await page.locator('input[autocomplete="new-password"]').first().fill(password)
+  await page.locator('input[autocomplete="new-password"]').nth(1).fill(password)
+}
+
+// Fills in and sends the Sign In form
+async function signIn(page, login, password, { remember = false } = {}) {
+  await page.getByRole('button', { name: 'Sign In', exact: true }).click()
+  await page.getByLabel('Email/Username').fill(login)
+  await page.locator('input[autocomplete="current-password"]').fill(password)
+  if (remember) await page.getByLabel('Remember me').check()
+  await page.getByRole('button', { name: 'Login' }).click()
+}
 
 test.describe('Login page', () => {
     test.beforeEach(async ({ page }) => {
@@ -64,9 +79,7 @@ test.describe('Login page', () => {
     })
 
     test('rejects passwords that do not match', async ({ page }) => {
-        await page.getByLabel('Username').fill('ayo')
-        await page.getByLabel('Email', { exact: true }).fill('ayo@example.com')
-        await page.locator('input[autocomplete="new-password"]').first().fill(PASSWORD)
+        await fillSignUp(page, newSkater())
         await page.locator('input[autocomplete="new-password"]').nth(1).fill('Different2026!')
         await page.getByRole('button', { name: 'Create Account' }).click()
         await expect(page.getByText('Passwords do not match')).toBeVisible()
@@ -90,16 +103,71 @@ test.describe('Login page', () => {
         await expect(page.getByText('Enter your password')).toBeVisible()
     })
 
-  test('a valid sign up moves on to setup step 1', async ({ page }) => {
-    await page.getByLabel('Username').fill('Ayo Skates')
-    await page.getByLabel('Email', { exact: true }).fill('ayo@example.com')
-    await page.locator('input[autocomplete="new-password"]').first().fill(PASSWORD)
-    await page.locator('input[autocomplete="new-password"]').nth(1).fill(PASSWORD)
+  test('a valid sign up creates the account and moves on to setup step 1', async ({ page }) => {
+    const skater = newSkater()
+    await fillSignUp(page, skater)
     await page.getByRole('button', { name: 'Create Account' }).click()
 
     await expect(page).toHaveURL(/\/account\/setup$/)
-    // The username carries over as the suggested handle
-    await expect(page.getByLabel('Handle')).toHaveAttribute('placeholder', '@ayoskates')
+    // The handle made from the username is suggested
+    await expect(page.getByLabel('Handle')).toHaveAttribute('placeholder', `@${skater.username}`)
+
+    const user = await currentUser(page)
+    expect(user.email).toBe(skater.email)
+    expect(user.setupComplete).toBe(false)
   })
 
+  test('an email that already has an account shows an error', async ({ page }) => {
+    const existing = await signUp(page)
+    await signOut(page)
+
+    await fillSignUp(page, { ...newSkater(), email: existing.email })
+    await page.getByRole('button', { name: 'Create Account' }).click()
+    await expect(page.getByText('An account with that email already exists.')).toBeVisible()
+    await expect(page).toHaveURL(/\/account$/)
+  })
+
+  test('a username that is taken shows an error', async ({ page }) => {
+    const existing = await signUp(page)
+    await signOut(page)
+
+    await fillSignUp(page, { ...newSkater(), username: existing.username.toUpperCase() })
+    await page.getByRole('button', { name: 'Create Account' }).click()
+    await expect(page.getByText('That username is taken.')).toBeVisible()
+  })
+})
+
+test.describe('Signing in', () => {
+  test('with an email, before finishing setup, goes to setup step 1', async ({ page }) => {
+    const skater = await signUp(page)
+    await signOut(page)
+
+    await page.goto('/account')
+    await signIn(page, skater.email, skater.password)
+    await expect(page).toHaveURL(/\/account\/setup$/)
+  })
+
+  test('with a username, after finishing setup, goes to the home page', async ({ page }) => {
+    const skater = await signUp(page)
+    await page.goto('/account/setup/second')
+    await page.getByRole('button', { name: /continue/i }).click()
+    await expect(page).toHaveURL(/\/done$/)
+    await signOut(page)
+
+    await page.goto('/account')
+    await signIn(page, skater.username, skater.password, { remember: true })
+    await expect(page).toHaveURL(/\/$/)
+    expect((await currentUser(page)).username).toBe(skater.username)
+  })
+
+  test('a wrong password shows an error and stays signed out', async ({ page }) => {
+    const skater = await signUp(page)
+    await signOut(page)
+
+    await page.goto('/account')
+    await signIn(page, skater.email, 'Wrong2027!pass')
+    await expect(page.getByText('Wrong email/username or password.')).toBeVisible()
+    await expect(page).toHaveURL(/\/account$/)
+    expect(await currentUser(page)).toBeNull()
+  })
 })

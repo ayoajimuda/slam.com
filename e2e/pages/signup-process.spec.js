@@ -1,8 +1,21 @@
 // Account setup steps: /account/setup (step 1), /account/setup/second (step 2), /account/setup/done (step 3)
 import { test, expect } from '@playwright/test'
+import { currentUser, newSkater, signUp } from '../helpers/auth'
 
 // The trick chips' names end with their state, e.g. "Ollie: I've got it"
 const chip = (page, name) => page.getByRole('button', { name: new RegExp(`^${name}:`) })
+
+// The setup steps need an account, so each test starts signed in as a new skater
+test.beforeEach(async ({ page }, testInfo) => {
+  if (!testInfo.title.startsWith('signed out:')) await signUp(page)
+})
+
+test('signed out: visitors are sent to the sign up page', async ({ page }) => {
+  await page.goto('/account/setup')
+  await expect(page).toHaveURL(/\/account$/)
+  await page.goto('/account/setup/second')
+  await expect(page).toHaveURL(/\/account$/)
+})
 
 test.describe('Setup step 1', () => {
   test.beforeEach(async ({ page }) => {
@@ -23,6 +36,32 @@ test.describe('Setup step 1', () => {
     await page.getByText('Intermediate', { exact: true }).click()
     await expect(page.getByRole('radio', { name: /^intermediate/i })).toBeChecked()
     await expect(page.getByRole('radio', { name: /^beginner/i })).not.toBeChecked()
+  })
+
+  test('saves the answers to the account', async ({ page }) => {
+    await page.getByText('Returning / adult').click()
+    await page.getByText('Advanced', { exact: true }).click()
+    await page.getByLabel('Handle').fill('@My_Handle' + Date.now().toString(36))
+    await page.getByLabel('Display name').fill('Ayo')
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await expect(page).toHaveURL(/\/account\/setup\/second$/)
+
+    const user = await currentUser(page)
+    expect(user).toMatchObject({ who: 'returning', level: 'advanced', displayName: 'Ayo' })
+    expect(user.handle).toMatch(/^my_handle/)
+  })
+
+  test('a handle someone else has shows an error', async ({ page, browser, baseURL }) => {
+    // Another skater, in a separate browser, takes a handle first
+    const other = await browser.newContext({ baseURL })
+    const otherPage = await other.newPage()
+    const taken = await signUp(otherPage)
+    await other.close()
+
+    await page.getByLabel('Handle').fill(taken.username)
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await expect(page.getByText('That handle is taken.')).toBeVisible()
+    await expect(page).toHaveURL(/\/account\/setup$/)
   })
 
   test('Back goes to the sign up page', async ({ page }) => {
@@ -91,12 +130,13 @@ test.describe('Setup step 3', () => {
   })
 })
 
-test('the whole sign up and setup flow', async ({ page }) => {
+test('signed out: the whole sign up and setup flow', async ({ page }) => {
+  const skater = newSkater()
   await page.goto('/account')
-  await page.getByLabel('Username').fill('ayo')
-  await page.getByLabel('Email', { exact: true }).fill('ayo@example.com')
-  await page.locator('input[autocomplete="new-password"]').first().fill('Skate2026!go')
-  await page.locator('input[autocomplete="new-password"]').nth(1).fill('Skate2026!go')
+  await page.getByLabel('Username').fill(skater.username)
+  await page.getByLabel('Email', { exact: true }).fill(skater.email)
+  await page.locator('input[autocomplete="new-password"]').first().fill(skater.password)
+  await page.locator('input[autocomplete="new-password"]').nth(1).fill(skater.password)
   await page.getByRole('button', { name: 'Create Account' }).click()
 
   await expect(page).toHaveURL(/\/account\/setup$/)
@@ -108,4 +148,8 @@ test('the whole sign up and setup flow', async ({ page }) => {
 
   await expect(page).toHaveURL(/\/account\/setup\/done$/)
   await expect(page.getByRole('heading', { level: 1, name: /welcome to slam/i })).toBeVisible()
+
+  // Everything was saved to the account
+  const user = await currentUser(page)
+  expect(user).toMatchObject({ username: skater.username, setupComplete: true, tricks: { Ollie: 'landed' } })
 })
