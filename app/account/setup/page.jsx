@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 
 import SplitLayout from '@/app/account/_components/SplitLayout'
 import { LEARNING_OPTIONS, LEVEL_OPTIONS } from '@/data/onboarding'
+import { updateProfile, useRequireUser } from '@/lib/auth'
 import { EMPTY_DRAFT, readDraft, saveDraft } from '@/lib/setupDraft'
 import '@/styles/pages/account-page.css'
 
@@ -35,7 +36,10 @@ function OptionCards({ name, legend, options, value, onChange, columns }) {
 /** Step 1 of 3: who is learning, their level, and an optional public handle. */
 export default function SetupStart() {
     const router = useRouter()
+    const user = useRequireUser()
     const [draft, setDraft] = useState(EMPTY_DRAFT)
+    const [error, setError] = useState(null)
+    const [saving, setSaving] = useState(false)
 
     // Loads earlier answers (e.g. after pressing Back on step 2)
     useEffect(() => {
@@ -44,15 +48,30 @@ export default function SetupStart() {
 
     const update = (changes) => setDraft((current) => ({ ...current, ...changes }))
 
-    const handleSubmit = (event) => {
+    // Saves the answers to the account, then moves on to step 2
+    const handleSubmit = async (event) => {
         event.preventDefault()
-        const { who, level, handle, displayName } = draft
-        saveDraft({ who, level, handle: handle.trim(), displayName: displayName.trim() })
-        router.push('/account/setup/second')
+        if (saving) return
+        const { who, level } = draft
+        const handle = draft.handle.trim()
+        const displayName = draft.displayName.trim()
+        saveDraft({ who, level, handle, displayName })
+
+        setSaving(true)
+        setError(null)
+        try {
+            // A blank handle keeps the one made at sign up
+            await updateProfile({ who, level, displayName, ...(handle && { handle }) })
+            router.push('/account/setup/second')
+        } catch (failure) {
+            if (failure.status === 403) return router.replace('/account')
+            setError(failure.fields?.handle?.[0] ?? failure.message)
+            setSaving(false)
+        }
     }
 
-    // Until accounts exist, the suggested handle is the username from the sign-up form
-    const suggestedHandle = draft.username ? `@${draft.username.toLowerCase().replace(/\s+/g, '')}` : 'handle'
+    // The handle made at sign up, e.g. "Ayo Skates" → @ayoskates
+    const suggestedHandle = user ? `@${user.handle}` : 'handle'
 
     return (
         <SplitLayout backHref="/account">
@@ -93,7 +112,11 @@ export default function SetupStart() {
                             placeholder={suggestedHandle}
                             autoComplete="off"
                             value={draft.handle}
-                            onChange={(event) => update({ handle: event.target.value })}
+                            aria-invalid={Boolean(error)}
+                            onChange={(event) => {
+                                update({ handle: event.target.value })
+                                setError(null)
+                            }}
                         />
                         <input
                             className="field-input"
@@ -104,9 +127,12 @@ export default function SetupStart() {
                             onChange={(event) => update({ displayName: event.target.value })}
                         />
                     </div>
+                    {error && <p className="field-error" role="alert">{error}</p>}
                 </fieldset>
 
-                <button type="submit" className="button-primary setup-continue-full">Continue</button>
+                <button type="submit" className="button-primary setup-continue-full" disabled={saving}>
+                    {saving ? 'Saving…' : 'Continue'}
+                </button>
             </form>
         </SplitLayout>
     )
