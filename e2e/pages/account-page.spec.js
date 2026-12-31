@@ -78,6 +78,13 @@ test.describe('Login page', () => {
         await expect(password).toHaveAttribute('type', 'text')
     })
 
+    test('rejects usernames with spaces', async ({ page }) => {
+        await page.getByLabel('Username').fill('Ayo Skates')
+        await page.getByRole('button', { name: 'Create Account' }).click()
+        await expect(page.getByText("Usernames can't contain spaces")).toBeVisible()
+        await expect(page).toHaveURL(/\/account$/)
+    })
+
     test('rejects passwords that do not match', async ({ page }) => {
         await fillSignUp(page, newSkater())
         await page.locator('input[autocomplete="new-password"]').nth(1).fill('Different2026!')

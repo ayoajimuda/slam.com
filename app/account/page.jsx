@@ -30,10 +30,10 @@ function validate(values, mode) {
     const errors = {}
     if (mode === 'signup') {
         if (!values.username.trim()) errors.username = 'Enter a username'
-        if (!/^\S+@\S+\.\S+$/.test(values.email)) errors.email = 'Enter a valid email address'
-        if (!PASSWORD_REQUIREMENTS.every((rule) => rule.test(values.password))) {
-            errors.password = 'Password does not meet the requirements'
-        }
+        else if (/\s/.test(values.username.trim())) errors.username = "Usernames can't contain spaces"
+        else if (!/^[\w.-]+$/.test(values.username.trim())) {
+            errors.username = 'Use only letters, numbers, dots, dashes or underscores'
+    }
         if (values.repeatedPassword !== values.password) errors.repeatedPassword = 'Passwords do not match'
     } else {
         if (!values.emailOrUsername.trim()) errors.emailOrUsername = 'Enter your email or username'

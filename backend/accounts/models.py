@@ -24,13 +24,14 @@ class User(AbstractUser):
         ADVANCED = 'advanced', 'Advanced'
         EXPERT = 'expert', 'Expert'
         
+    # Letters, numbers, dots, dashes and underscores – no spaces
     username = models.CharField(
         max_length=30,
         unique=True,
-        validators=[RegexValidator(r'^[\w .\-]+$', 'Use letters, numbers, spaces, dots, dashes or underscores.')],
+        validators=[RegexValidator(r'^[\w.\-]+$', 'Usernames can only use letters, numbers, dots, dashes or underscores (no spaces).')],
         error_messages={'unique': 'That username is taken.'},
     )
-    
+        
     email = models.EmailField(unique=True, error_messages={'unique': 'An account with that email already exists.'} )
 
     # Public Skater Profile, stored without the @
