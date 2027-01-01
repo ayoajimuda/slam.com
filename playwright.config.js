@@ -30,7 +30,11 @@ export default defineConfig({
   // locally). If either is already running on your PC, Playwright uses that one instead.
   webServer: process.env.PLAYWRIGHT_BASE_URL
     ? undefined
+<<<<<<< HEAD
     : [
+=======
+    :[
+>>>>>>> 16d2e5012e8c7e7333beb21b2c29274cebcb620c
         {
           command: 'python manage.py migrate && python manage.py runserver 8000',
           cwd: 'backend',
@@ -45,4 +49,8 @@ export default defineConfig({
           timeout: 180_000,
         },
       ],
+<<<<<<< HEAD
 })
+=======
+  })
+>>>>>>> 16d2e5012e8c7e7333beb21b2c29274cebcb620c

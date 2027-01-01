@@ -34,7 +34,7 @@ function matchesSearch(trick, query) {
 function sortTricks(tricks, sort) {
     const sorted = [...tricks]
     if (sort === 'az') sorted.sort((a, b) => a.name.localeCompare(b.name))
-    if (sort === 'za') sorted.sort((b, a) => b.name.localeCompare(a.name))
+    if (sort === 'za') sorted.sort((a, b) => b.name.localeCompare(a.name))
     if (sort === 'easiest') sorted.sort((a, b) => levelRank(a.level) - levelRank(b.level))
     if (sort === 'hardest') sorted.sort((a, b) => levelRank(b.level) - levelRank(a.level))
     if (sort === 'popularity') sorted.sort((a, b) => (b.popularity ?? 0) - (a.popularity ?? 0))

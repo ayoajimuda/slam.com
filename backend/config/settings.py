@@ -108,6 +108,10 @@ DATABASES = {
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
 
 # Accounts Setting
+<<<<<<< HEAD
+=======
+
+>>>>>>> 16d2e5012e8c7e7333beb21b2c29274cebcb620c
 AUTH_USER_MODEL = 'accounts.User'
 
 # Lets people sign in with their username or email address
@@ -152,6 +156,10 @@ TIME_ZONE = 'Europe/London'
 USE_I18N = True
 USE_TZ = True
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> 16d2e5012e8c7e7333beb21b2c29274cebcb620c
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
