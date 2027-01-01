@@ -8,7 +8,7 @@ import { FcGoogle } from 'react-icons/fc'
 
 import SplitLayout from '@/app/account/_components/SplitLayout'
 import { PASSWORD_REQUIREMENTS } from '@/data/passwordRequirements'
-import { saveDraft } from '@/lib/setupDraft'
+import { login, register } from '@/lib/auth'
 import '@/styles/pages/account-page.css'
 
 const MODES = [
@@ -40,6 +40,19 @@ function validate(values, mode) {
         if (!values.password) errors.password = 'Enter your password'
     }
     return errors
+}
+
+// Turns the API's errors, e.g. { email: ['An account with that email already exists.'] },
+// into one message per form field. Anything else shows above the submit button.
+const FORM_FIELDS = ['username', 'email', 'password']
+
+function serverErrors(error) {
+    const found = {}
+    for (const field of FORM_FIELDS) {
+        if (error.fields?.[field]) found[field] = [].concat(error.fields[field]).join(' ')
+    }
+    if (Object.keys(found).length === 0) found.form = error.message
+    return found
 }
 
 /** Text input with an uppercase label above it and an error message below. */
@@ -83,6 +96,7 @@ export default function Account() {
     const [mode, setMode] = useState('signup')
     const [values, setValues] = useState(EMPTY_FORM)
     const [errors, setErrors] = useState({})
+    const [submitting, setSubmitting] = useState(false)
 
     const isSignUp = mode === 'signup'
 
@@ -95,7 +109,7 @@ export default function Account() {
     const update = (name) => (event) => {
         const value = event.target.type === 'checkbox' ? event.target.checked : event.target.value
         setValues((current) => ({ ...current, [name]: value }))
-        setErrors((current) => ({ ...current, [name]: undefined }))
+        setErrors((current) => ({ ...current, [name]: undefined, form: undefined }))
     }
 
     // Props shared by every input: id, value, change handler and error state
@@ -107,19 +121,35 @@ export default function Account() {
         'aria-describedby': errors[name] ? `${id}-${name}-error` : undefined,
     })
 
-    // TODO (authentication): send the details to the API here. For now the form only
-    // checks the fields, then moves on so the rest of the flow can be tried.
-    const handleSubmit = (event) => {
+    // Checks the fields here first, then sends them to the API.
+    // The API checks everything again and its errors appear under the matching field.
+    const handleSubmit = async (event) => {
         event.preventDefault()
         const found = validate(values, mode)
         setErrors(found)
-        if (Object.keys(found).length > 0) return
+        if (Object.keys(found).length > 0 || submitting) return
 
-        if (isSignUp) {
-            saveDraft({ username: values.username.trim() })
-            router.push('/account/setup')
-        } else {
-            router.push('/')
+        setSubmitting(true)
+        try {
+            if (isSignUp) {
+                await register({
+                    username: values.username.trim(),
+                    email: values.email.trim(),
+                    password: values.password,
+                })
+                router.push('/account/setup')
+            } else {
+                const user = await login({
+                    login: values.emailOrUsername.trim(),
+                    password: values.password,
+                    remember: values.rememberMe,
+                })
+                // Someone who signed up but never finished the setup steps goes back to them
+                router.push(user.setupComplete ? '/' : '/account/setup')
+            }
+        } catch (error) {
+            setErrors(serverErrors(error))
+            setSubmitting(false)
         }
     }
 
@@ -190,8 +220,10 @@ export default function Account() {
                     </label>
                 )}
 
-                <button type="submit" className="button-primary account-submit">
-                    {isSignUp ? 'Create Account' : 'Login'}
+                {errors.form && <p className="field-error account-form-error" role="alert">{errors.form}</p>}
+
+                <button type="submit" className="button-primary account-submit" disabled={submitting}>
+                    {submitting ? (isSignUp ? 'Creating account…' : 'Signing in…') : (isSignUp ? 'Create Account' : 'Login')}
                 </button>
 
                 <p className="account-switch">

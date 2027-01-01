@@ -6,6 +6,7 @@ import { ArrowRight, Check, Loader } from 'lucide-react'
 
 import SplitLayout from '@/app/account/_components/SplitLayout'
 import { LEVEL_OPTIONS, TRICKS_BY_LEVEL, TRICKS_SHOWN } from '@/data/onboarding'
+import { updateProfile, useRequireUser } from '@/lib/auth'
 import { EMPTY_DRAFT, readDraft, saveDraft } from '@/lib/setupDraft'
 import '@/styles/pages/account-page.css'
 
@@ -18,6 +19,9 @@ export default function SetupTricks() {
     const router = useRouter()
     const [draft, setDraft] = useState(EMPTY_DRAFT)
     const [showAll, setShowAll] = useState(false)
+    const [error, setError] = useState(null)
+    const [saving, setSaving] = useState(false)
+    useRequireUser()
 
     useEffect(() => {
         setDraft(readDraft())
@@ -42,9 +46,20 @@ export default function SetupTricks() {
         })
     }
 
-    const handleContinue = () => {
+    // Saves the tricks to the account and marks the setup as finished
+    const handleContinue = async () => {
+        if (saving) return
         saveDraft({ tricks: draft.tricks })
-        router.push('/account/setup/done')
+        setSaving(true)
+        setError(null)
+        try {
+            await updateProfile({ tricks: draft.tricks, setupComplete: true })
+            router.push('/account/setup/done')
+        } catch (failure) {
+            if (failure.status === 403) return router.replace('/account')
+            setError(failure.message)
+            setSaving(false)
+        }
     }
 
     return (
@@ -83,12 +98,14 @@ export default function SetupTricks() {
                 </button>
             )}
 
+            {error && <p className="field-error" role="alert">{error}</p>}
+
             <div className="xp-bar">
                 <p className="xp-summary" aria-live="polite">
                     <span className="xp-counts">{landed} landed · {learning} learning</span>
                 </p>
-                <button type="button" className="button-primary xp-continue" onClick={handleContinue}>
-                    Continue <ArrowRight size={18} aria-hidden="true" />
+                <button type="button" className="button-primary xp-continue" onClick={handleContinue} disabled={saving}>
+                    {saving ? 'Saving…' : 'Continue'} <ArrowRight size={18} aria-hidden="true" />
                 </button>
             </div>
         </SplitLayout>
