@@ -26,13 +26,23 @@ export default defineConfig({
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
   ],
 
-  // Starts the site before the tests: the production build on CI, the dev server locally.
+  // Starts the Django API and the site before the tests (production build on CI, dev server
+  // locally). If either is already running on your PC, Playwright uses that one instead.
   webServer: process.env.PLAYWRIGHT_BASE_URL
     ? undefined
-    : {
-        command: process.env.CI ? 'npm run build && npm run start' : 'npm run dev',
-        url: baseURL,
-        reuseExistingServer: !process.env.CI,
-        timeout: 180_000,
-      },
+    : [
+        {
+          command: 'python manage.py migrate && python manage.py runserver 8000',
+          cwd: 'backend',
+          url: 'http://127.0.0.1:8000/api/health',
+          reuseExistingServer: !process.env.CI,
+          timeout: 120_000,
+        },
+        {
+          command: process.env.CI ? 'npm run build && npm run start' : 'npm run dev',
+          url: baseURL,
+          reuseExistingServer: !process.env.CI,
+          timeout: 180_000,
+        },
+      ],
 })
