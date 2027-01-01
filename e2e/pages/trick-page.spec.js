@@ -1,19 +1,18 @@
-// Testing page for individual trick (/tricks/[category]/[trick]). Page should show fill content of a trick
-// Using Ollie as page
-
+// Individual trick pages (/tricks/[category]/[trick]). The Ollie has full content
+// (data/trickLibrary/foundationTricks/ollie.js); No Comply has none, so it tests the bare page.
 import { test, expect } from '@playwright/test'
 
 test.describe('Trick page with full content (Ollie)', () => {
-    test.beforeEach(async ({ page }) => {
-        await page.goto('tricks/foundation/ollie')
-    })
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/tricks/foundation/ollie')
+  })
 
-    test('Shows the name, description and Example photo', async({ page }) => {
-        await expect(page).toHaveTitle(/ollie/i)
-        await expect(page.getByRole('heading', { level: 1, name: /ollie/i })).toBeVisible()
-        await expect(page.getByText(/fundamental building block of skateboarding/i).first()).toBeVisible()
-        await expect(page.locator('.tp-media img')).toBeVisible()
-    })
+  test('shows the name, description and photo', async ({ page }) => {
+    await expect(page).toHaveTitle(/ollie/i)
+    await expect(page.getByRole('heading', { level: 1, name: /ollie/i })).toBeVisible()
+    await expect(page.getByText(/fundamental building block of skateboarding/i).first()).toBeVisible()
+    await expect(page.locator('.tp-media img')).toBeVisible()
+  })
 
   test('spec card lists difficulty, learn time, category and stance', async ({ page }) => {
     const spec = page.locator('.tp-spec')
